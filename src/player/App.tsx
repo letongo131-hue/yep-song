@@ -1,25 +1,12 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { configured } from "../lib/supabase";
 import { isUuid } from "../lib/format";
 import type { LoginStatus } from "../lib/types";
 import { getLoginStatus, joinTable, session } from "./api";
 import { Captain } from "./Captain";
+import { Notice, Shell, TableTitle } from "./look";
 
 const fromHash = () => /^#\/join\/([^/?#]+)/.exec(location.hash)?.[1] ?? null;
-
-export function Shell({ table, calm = true, children }: { table?: string; calm?: boolean; children: ReactNode }) {
-  return (
-    <div className="app">
-      <div className={calm ? "sea" : "sea sea-low"} aria-hidden="true"><i /><i /><i /></div>
-      {table && <header className="top"><span className="table-name">{table}</span></header>}
-      <main>{children}</main>
-    </div>
-  );
-}
-
-export const Notice = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <section className="notice" role="status"><h1>{title}</h1>{children}</section>
-);
 
 export function App() {
   const [token, setToken] = useState(() => fromHash() ?? session.token());
@@ -98,7 +85,7 @@ function Gate({ token, onJoined }: { token: string; onJoined: () => void }) {
   return (
     <Shell>
       <section className="gate">
-        <h1 className="big-table">{status.name}</h1>
+        <TableTitle name={status.name} />
         {status.open ? (
           <>
             <p>Kiểm tra đúng số bàn của bạn. Mỗi bàn chỉ một máy đăng nhập.</p>

@@ -27,7 +27,9 @@
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^6.0.0",
+    "@fontsource/dancing-script": "^6.0.0",
     "@fontsource/phudu": "^6.0.0",
+    "@fontsource/playfair-display": "^6.0.0",
     "@supabase/supabase-js": "^2.121.0",
     "motion": "^15.0.3",
     "ogl": "^1.0.11",

@@ -12,6 +12,7 @@ import { Guessing } from "./Guessing";
 import { Reveal } from "./Reveal";
 import { WaveRace } from "./WaveRace";
 import { Finale } from "./Finale";
+import { warmArt } from "./Boat";
 
 type Props = { view: ScreenView | null; now: () => number; fresh: boolean; online: boolean; sound?: boolean };
 
@@ -33,6 +34,7 @@ export function Stage({ view, now, fresh, online, sound = false }: Props) {
   const box = useRef<HTMLDivElement>(null), engine = useRef<WaterEngine | null>(null);
   const u = useMeasuredUnit(box);
   useCues(view, now, fresh, sound);
+  useEffect(warmArt, []);
   const phase = view?.phase ?? "waiting";
   // The figure and the timer stay in place from guessing to locked.
   const scene = phase === "locked" ? "guessing" : phase === "finished" ? "finale" : phase;

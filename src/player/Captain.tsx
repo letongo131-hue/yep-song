@@ -4,7 +4,7 @@ import { clockText, points, seconds } from "../lib/format";
 import type { CaptainState, Phase } from "../lib/types";
 import type { Person } from "../lib/vnSearch";
 import { client, getState, session } from "./api";
-import { Notice, Shell } from "./App";
+import { MyBoat, Notice, Shell } from "./look";
 import { useDirectory, type Directory } from "./directory";
 import { Search } from "./Search";
 import { useSubmit } from "./submit";
@@ -45,7 +45,7 @@ export function Captain({ token, device, onLost }: { token: string; device: stri
 
   const guessing = s.phase === "guessing" && !s.answer;
   return (
-    <Shell table={s.table_name} calm={!guessing}>
+    <Shell table={s.table_name} busy={guessing}>
       {!snap.online && <p className="reconnect" role="status">Đang kết nối lại…</p>}
       <Body s={s} fresh={snap.fresh} online={snap.online} dir={dir} now={live.now}
         picked={picked} pick={(p) => { setWarning(null); setPicked(p); }}
@@ -70,13 +70,14 @@ function Body(p: BodyProps) {
     case "lobby":
       return (
         <Notice title="Điểm danh thành công!">
-          <p className="lead">Bạn là đại diện {s.table_name}.</p>
+          <MyBoat no={s.table_no} />
+          <p className="lead">Bạn là đại diện {s.table_name}. Đây là thuyền của bàn mình trên màn hình lớn.</p>
           <p className={online ? "light on" : "light"}><i aria-hidden="true" />{online ? "Đã kết nối" : "Đang kết nối lại…"}</p>
           <p className="weak">Giữ trang này mở và đừng tắt màn hình lúc đoán.</p>
         </Notice>
       );
     case "performing":
-      return <Notice title="Lắng nghe và quan sát!"><p className="lead">Vòng {s.round_no}{s.mascot_name ? `: ${s.mascot_name}` : ""}</p><p className="weak">Ô tìm tên sẽ mở sau tiết mục.</p></Notice>;
+      return <Notice title="Lắng nghe và quan sát!" script><div className="ring" aria-hidden="true"><span className="ribbon-text">{s.round_no}</span></div><p className="mascot">{s.mascot_name}</p><p className="weak">Ô tìm tên sẽ mở sau tiết mục.</p></Notice>;
     case "guessing":
       return s.answer ? <Sent s={s} dir={dir} /> : <Guess {...p} />;
     case "locked":
@@ -97,7 +98,7 @@ function Body(p: BodyProps) {
   }
 }
 
-const LookUp = ({ children }: { children?: React.ReactNode }) => <Notice title="Nhìn lên màn hình!">{children}</Notice>;
+const LookUp = ({ children }: { children?: React.ReactNode }) => <Notice title="Nhìn lên màn hình!" script>{children}</Notice>;
 
 /** True once `phase` has lasted `ms`, so the stage comes first. After a reload it is true at once. */
 function useAfter(phase: Phase, wanted: Phase, ms: number, fresh: boolean) {
@@ -115,7 +116,7 @@ function useAfter(phase: Phase, wanted: Phase, ms: number, fresh: boolean) {
 function Guess({ s, dir, now, picked, pick, pending, slow, send, warning }: BodyProps) {
   const clock = guessClock(s, useServerNow(now));
   if (!s.competing) return <Notice title="Bàn này không tính điểm"><p>Mời bạn cùng xem trên màn hình lớn nhé.</p></Notice>;
-  if (clock.stage === "countdown") return <Notice title="Chuẩn bị đoán!"><p className="count num" key={clock.countdown}>{clock.countdown}</p></Notice>;
+  if (clock.stage === "countdown") return <Notice title="Chuẩn bị đoán!"><p className="count num ribbon-text" key={clock.countdown}>{clock.countdown}</p></Notice>;
   if (clock.stage === "over" && !pending) return <Notice title="Hết giờ!"><p className="lead">Chờ vòng sau nhé.</p></Notice>;
 
   const sending = pending ? dir?.byId.get(pending)?.name : null;
@@ -157,7 +158,7 @@ function Guess({ s, dir, now, picked, pick, pending, slow, send, warning }: Body
 }
 
 const Sent = ({ s, dir }: { s: CaptainState; dir: Directory | null }) => (
-  <Notice title="Đã chốt!">
+  <Notice title="Đã chốt!" script>
     <p className="who">{(s.answer && dir?.byId.get(s.answer.employee_id)?.name) ?? ""}</p>
     <p className="lead">Trả lời sau <span className="num">{seconds(s.answer?.elapsed_ms ?? 0)}</span> giây</p>
   </Notice>
@@ -173,7 +174,7 @@ function Result({ s, dir }: { s: CaptainState; dir: Directory | null }) {
     </Notice>
   );
   return (
-    <Notice title="Chính xác!">
+    <Notice title="Chính xác!" script>
       <p className="who">{(s.answer && dir?.byId.get(s.answer.employee_id)?.name) ?? ""}</p>
       <p className="score num">+{points(r.points)}</p>
       <dl className="parts num">
@@ -186,8 +187,9 @@ function Result({ s, dir }: { s: CaptainState; dir: Directory | null }) {
 }
 
 const Rank = ({ s }: { s: CaptainState }) => (
-  <Notice title={`${s.table_name} hạng ${s.standing!.rank}`}>
-    <p className="score num">{points(s.standing!.total)}</p>
-    <p className="lead">{s.phase === "finished" ? "tổng điểm" : `điểm sau ${s.round_no} vòng`}</p>
-  </Notice>
+  <section className="notice" role="status">
+    <MyBoat no={s.table_no} />
+    <h1 className="rank">Hạng <b className="ribbon-text num">{s.standing!.rank}</b></h1>
+    <p className="lead"><b className="gold num">{points(s.standing!.total)}</b> {s.phase === "finished" ? "tổng điểm" : `điểm sau ${s.round_no} vòng`}</p>
+  </section>
 );

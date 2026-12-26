@@ -263,6 +263,8 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 
 **Type:** Phudu for display and Be Vietnam Pro for text. Both have Vietnamese accents. Host the files in the app with Fontsource. Use fixed-width digits for scores and the clock. Leave enough line height for stacked accents such as "Ễ".
 
+**Captain phone:** follows the party invitation instead of the tokens above: midnight blue, its silk ribbons at the edges, ribbon-silk numerals (Playfair Display), brush script for short cheers (Dancing Script) and warm gold for actions and points.
+
 **Avoid:** purple-to-blue gradients, glass cards everywhere, emoji as icons, and stock wave dividers.
 
 ### Water shader
@@ -272,15 +274,17 @@ One full-screen `ogl` canvas with settings for `clarity`, `flow`, `colour`, `rip
 
 | Time | Motion |
 |---|---|
-| 0-2 s | Night sea. The previous top 5 boats sit in lanes with `prev_total` |
-| 2-6 s | Points land in order: base, speed, streak. Totals count up. The boat's wake grows with its streak: ripple, wave, tsunami |
-| 6-10 s | A wave sweeps through. Boats surf to their new lanes. Tables leaving the top 5 drift back and new ones ride in |
-| 10-13 s | Top 5 celebrate from fifth to first with lantern light and spray |
-| 13-16 s | Settles, with the biggest climber named |
+| 0-6 s | The previous top 5 boats sit in five lanes with `prev_total`. Points land in order: base, speed, streak. Totals count up. Each boat's wave grows with its streak: ripple, wave, tsunami |
+| 6-8 s | A wave sweeps through. Boats move to their new lanes. Tables leaving the top 5 drift back and new ones ride in |
+| 8-11 s | All five race to a chequered finish line, the leader first |
+| 11-15 s | A five-step podium rises out of the water, from fifth place to first |
+| 15-16 s | Settles, with the biggest climber named |
 
 In round 1 nobody has a previous score, so the five new leaders ride in together.
 
-**Finale (about 40 s):** reveal places 5, 4 and 3 with a short pause each. Hold on the last two boats, send one wave, and the winner rises. Then show "Cả bàn cùng thắng!" with the table name until the host finishes.
+Boats have silk sails with the table number on them. The sail colour depends on the table number and is the same on the captain's phone. The pictures come from `tools/render_art.py`.
+
+**Finale (about 40 s):** places 5, 4 and 3 climb the podium one at a time. The last two boats race side by side, one wave passes, and the winner crosses the line. Then the full podium shows the winner's boat in gold with "Cả bàn cùng thắng!" until the host finishes.
 
 Use springs for boats and ease-out for text. Every sequence can be skipped by the host moving on. With reduced motion on, use fades on phones.
 

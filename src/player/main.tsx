@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import "../lib/fonts";
+import "./fonts";
 import "./player.css";
 import { App } from "./App";
 

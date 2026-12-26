@@ -7,7 +7,7 @@
 .stage h1, .stage h2, .stage b { font-family: var(--display); font-weight: 800; }
 .stage .lost { position: absolute; right: calc(var(--u) * 2.5); bottom: calc(var(--u) * 2.5); width: calc(var(--u) * 1.4); height: calc(var(--u) * 1.4); border-radius: 50%; background: var(--foam-dim); opacity: 0.45; }
 
-.stage .centre, .stage .finale { position: absolute; inset: calc(var(--u) * 5) calc(var(--u) * 9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.stage .centre { position: absolute; inset: calc(var(--u) * 5) calc(var(--u) * 9); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .stage .title { font-size: calc(var(--u) * 44); line-height: 1.15; }
 .stage .sub { font: 600 calc(var(--u) * 8)/1.4 var(--display); }
 .stage .mascot { font-size: calc(var(--u) * 19); line-height: 1.3; text-wrap: balance; }
@@ -51,38 +51,64 @@
 .stage .reveal .right { margin-top: calc(var(--u) * 4); font: 600 calc(var(--u) * 7.5)/1.3 var(--display); }
 .stage .reveal .right b { font-size: calc(var(--u) * 13); }
 
-/* Wave Race */
-.stage .race { position: absolute; inset: 0; }
-.stage .race h1 { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 4); font-size: calc(var(--u) * 8); }
-.stage .lane { position: absolute; left: 0; top: 0; height: calc(var(--u) * 14); width: 100%; }
-.stage .place { position: absolute; left: calc(var(--u) * 9); top: 0; font: 800 calc(var(--u) * 9)/1.2 var(--display); }
-.stage .float { position: absolute; left: 0; top: 0; }
-.stage .boat { position: relative; width: calc(var(--u) * 19); height: calc(var(--u) * 13); }
-.stage .boat .hull { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage .boat .wake { position: absolute; right: 38%; bottom: 0; width: calc(var(--u) * 26); height: calc(var(--u) * 13); overflow: visible; }
-.stage .wake .w1 { fill: #bfe9ea; opacity: 0.75; } .stage .wake .w2 { fill: #5fb0c0; opacity: 0.85; } .stage .wake .w3 { fill: #2b7f97; }
-.stage .boat::before { content: ""; position: absolute; left: 50%; top: 42%; width: calc(var(--u) * 34); height: calc(var(--u) * 34); margin: calc(var(--u) * -17); background: radial-gradient(circle, rgb(255 159 69 / 0.55), rgb(255 159 69 / 0) 68%); opacity: 0; transition: opacity 500ms var(--ease-out); }
+/* Boats and moving water */
+.stage .boat { position: relative; height: calc(var(--u) * var(--s)); width: calc(var(--u) * var(--s) * 1.0465); }
+.stage .boat .hull { position: absolute; inset: 0; transform-origin: 48% 84%; animation: bob 2.6s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: rotate(-2.2deg); } to { transform: rotate(2deg) translateY(calc(var(--u) * -0.5)); } }
+.stage .boat .hull img { width: 100%; height: 100%; display: block; }
+.stage .boat .hull b { position: absolute; left: 41.5%; top: 48%; transform: translate(-50%, -50%) rotate(-3deg); font: 800 calc(var(--u) * var(--s) * 0.2)/1 var(--display); color: #fff; text-shadow: 0 calc(var(--u) * 0.15) calc(var(--u) * 0.7) #06205f; }
+.stage .boat.winner .hull b { color: #3a1c00; text-shadow: none; }
+.stage .boat .wave { position: absolute; bottom: 9%; height: auto; transform-origin: 80% 100%; animation: surge 1.5s ease-in-out infinite alternate; }
+@keyframes surge { from { transform: scaleY(0.94) translateX(-1.5%); } to { transform: scaleY(1.05) translateX(1%); } }
+.stage .wave-0 { width: 105%; right: 52%; opacity: 0.8; } .stage .wave-1 { width: 145%; right: 48%; } .stage .wave-2 { width: 160%; right: 46%; } .stage .wave-3 { width: 178%; right: 44%; }
+.stage .boat::before { content: ""; position: absolute; left: 48%; top: 45%; width: 230%; height: 230%; margin: -115%; background: radial-gradient(circle, rgb(255 206 130 / 0.6), rgb(255 176 80 / 0.22) 38%, rgb(255 159 69 / 0) 66%); opacity: 0; transition: opacity 600ms var(--ease-out); }
 .stage .boat.glow::before { opacity: 1; }
-.stage .tag { position: absolute; left: calc(var(--u) * 21); top: 0; height: calc(var(--u) * 11); display: flex; align-items: center; gap: calc(var(--u) * 3); white-space: nowrap; }
-.stage .tag .who { font: 600 calc(var(--u) * 6.4)/1.3 var(--display); }
-.stage .tag .total { font: 800 calc(var(--u) * 9.5)/1.2 var(--display); }
-.stage .gain { position: absolute; left: calc(var(--u) * 21); top: calc(var(--u) * 9.4); white-space: nowrap; color: var(--lantern); font: 800 calc(var(--u) * 4.8)/1.2 var(--display); }
-.stage .climber { position: absolute; left: calc(var(--u) * 9); right: calc(var(--u) * 9); bottom: calc(var(--u) * 4.5); font-size: calc(var(--u) * 5); }
+.stage .swell { position: absolute; left: calc(var(--u) * -30); right: calc(var(--u) * -30 - var(--u) * var(--t)); top: 0; height: calc(var(--u) * var(--t) * 0.1875); background-size: calc(var(--u) * var(--t)) 100%; background-repeat: repeat-x; animation: slide linear infinite; will-change: transform; }
+@keyframes slide { to { transform: translateX(calc(var(--u) * var(--t) * -1)); } }
+
+/* Race */
+.stage .race, .stage .course, .stage .final, .stage .duel { position: absolute; inset: 0; }
+.stage .race h1 { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 3.5); font-size: calc(var(--u) * 8); z-index: 5; }
+.stage .course::before { content: ""; position: absolute; left: calc(var(--u) * -30); top: calc(var(--u) * -10); bottom: calc(var(--u) * -10); width: calc(var(--u) * 125); background: linear-gradient(90deg, rgb(3 14 44 / 0.88) 55%, rgb(3 14 44 / 0)); }
+.stage .lanes { position: absolute; inset: 0 calc(var(--u) * -30) 0 calc(var(--u) * 58); -webkit-mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 26)); mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 26)); }
+.stage .water-lane { position: absolute; left: 0; right: 0; height: calc(var(--u) * 16); overflow: hidden; }
+.stage .finish { position: absolute; aspect-ratio: 1 / 5; transform: translateX(-50%); }
+.stage .finish img { width: 100%; height: 100%; display: block; }
+.stage .lane { position: absolute; left: 0; top: 0; height: calc(var(--u) * 15); width: 100%; }
+.stage .lane > span { position: absolute; white-space: nowrap; }
+.stage .place { left: calc(var(--u) * 9); top: calc(var(--u) * 1.8); font: 800 calc(var(--u) * 9)/1.2 var(--display); color: #9fd0ff; }
+.stage .lane .who { left: calc(var(--u) * 19); top: calc(var(--u) * 2.9); font: 600 calc(var(--u) * 6.6)/1.3 var(--display); }
+.stage .lane .total { right: calc(100% - var(--u) * 72); top: calc(var(--u) * 1.6); font: 800 calc(var(--u) * 9)/1.2 var(--display); }
+.stage .gain { left: calc(var(--u) * 19); top: calc(var(--u) * 9.8); color: var(--lantern); font: 800 calc(var(--u) * 4.8)/1.2 var(--display); }
+.stage .float { position: absolute; left: 0; top: calc(var(--u) * -4.5); }
+.stage .climber { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 13.5); font-size: calc(var(--u) * 4.8); z-index: 5; }
 .stage .empty { position: absolute; inset: 45% 0 auto; text-align: center; font: 600 calc(var(--u) * 8)/1.3 var(--display); }
-.stage .spray { position: absolute; left: calc(var(--u) * 9.5); top: calc(var(--u) * 9); }
-.stage .spray i { position: absolute; width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); border-radius: 50%; background: var(--foam); opacity: 0; animation: spray 800ms var(--ease-out); }
-@keyframes spray { 0% { opacity: 1; transform: rotate(var(--a)) translateX(0); } 70% { opacity: 0.9; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--u) * var(--d))); } }
+
+/* Podium */
+.stage .podium { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.stage .podium::before { content: ""; position: absolute; inset: calc(var(--u) * -30) calc(var(--u) * -60) calc(var(--u) * -10); background: radial-gradient(calc(var(--u) * 120) calc(var(--u) * 85) at 50% 72%, rgb(38 122 240 / 0.62), rgb(14 62 170 / 0.4) 48%, transparent); animation: dawn 900ms var(--ease-out); }
+@keyframes dawn { from { opacity: 0; } }
+.stage .column { position: absolute; top: calc(var(--u) * -40); bottom: 0; width: 0; }
+.stage .block { position: absolute; left: calc(var(--u) * -15.5); width: calc(var(--u) * 31); }
+.stage .block img { width: 100%; height: 100%; display: block; }
+.stage .crew { position: absolute; left: calc(var(--u) * -30); width: calc(var(--u) * 60); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.stage .crew .who { font-family: var(--display); font-weight: 600; line-height: 1.25; white-space: nowrap; position: relative; z-index: 1; }
+.stage .crew .total { font: 800 calc(var(--u) * 7)/1.15 var(--display); color: #ffd08a; position: relative; z-index: 1; }
+.stage .moat { position: absolute; left: calc(var(--u) * -60); right: calc(var(--u) * -60); bottom: calc(var(--u) * -9); height: calc(var(--u) * 15); z-index: 4; }
+.stage .spray { position: absolute; left: 50%; bottom: calc(var(--u) * 7); }
+.stage .spray i { position: absolute; width: calc(var(--u) * var(--z)); height: calc(var(--u) * var(--z)); border-radius: 50%; background: #fff; opacity: 0; animation: spray 1100ms var(--ease-out) 350ms; }
+.stage .spray i.gold { background: #ffcf87; }
+@keyframes spray { 0% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--u) * 3)); } 60% { opacity: 0.9; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--u) * var(--d) * 1.6)); } }
 
 /* Finale */
-.stage .rank { font: 600 calc(var(--u) * 10)/1.3 var(--display); margin-bottom: calc(var(--u) * 2); }
-.stage .finale .boat { zoom: 1.5; }
-.stage .team { line-height: 1.3; white-space: nowrap; }
-.stage .sum { font: 800 calc(var(--u) * 11)/1.2 var(--display); color: var(--lantern); }
-.stage .duel { display: flex; gap: calc(var(--u) * 14); }
-.stage .duel > div { width: calc(var(--u) * 72); display: flex; flex-direction: column; align-items: center; }
-.stage .winner-boat { position: relative; }
-.stage .winner-boat .spray { left: 50%; top: 60%; zoom: 2; }
-.stage .together { font: 800 calc(var(--u) * 9)/1.3 var(--display); }
+.stage .headline { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: calc(var(--u) * 4); text-align: center; z-index: 5; }
+.stage .headline h1 { line-height: 1.25; white-space: nowrap; }
+.stage .headline p { font: 800 calc(var(--u) * 7.5)/1.25 var(--display); color: #ffd08a; }
+.stage .duel h2 { position: absolute; left: 0; right: 0; top: calc(var(--u) * 4); text-align: center; font: 600 calc(var(--u) * 9)/1.3 var(--display); z-index: 5; }
+.stage .duel-lane { position: absolute; left: 0; right: 0; height: calc(var(--u) * 38); }
+.stage .duel-lane > p { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 9); font-family: var(--display); font-weight: 800; white-space: nowrap; z-index: 2; }
+.stage .duel-lane .float { top: 0; }
+.stage .duel-lane .water-lane { top: calc(var(--u) * 22.5); left: calc(var(--u) * -30); right: calc(var(--u) * -30); height: calc(var(--u) * 18); }
 
 /* Test page */
 .stage.test { background: #06202e; }
