@@ -1,0 +1,38 @@
+{
+  "name": "yep-song",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc && vite build",
+    "preview": "vite preview --host",
+    "dev:server": "tsx tests/local-supabase.ts",
+    "test:search": "tsx --test tests/vnSearch.test.ts",
+    "test:game": "tsx --test tests/game.test.ts",
+    "test:load": "tsx tests/load.local.ts",
+    "test:e2e-load": "tsx tests/load.ts",
+    "check:realtime": "tsx tools/check-realtime.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "pg": "^8.13.0",
+    "tsx": "^4.19.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^6.0.0",
+    "@fontsource/phudu": "^6.0.0",
+    "@supabase/supabase-js": "^2.121.0",
+    "motion": "^15.0.3",
+    "ogl": "^1.0.11",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

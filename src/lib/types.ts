@@ -1,0 +1,42 @@
+// Shapes returned by the public functions in supabase/migrations.
+export type Phase = "waiting" | "lobby" | "performing" | "guessing" | "locked" | "revealed" | "leaderboard" | "finale" | "finished";
+export type Fail = { ok: false; error: string };
+
+export type LoginStatus = { ok: true; open: boolean; table_no: number; name: string; taken: boolean };
+export type Joined = { ok: true; table_no: number; name: string };
+export type Submitted = { ok: true; repeat: boolean; employee_id: string; elapsed_ms: number };
+
+export type Clocked = { server_now: string; version: number; phase: Phase; round_no: number; starts_at: string | null; ends_at: string | null };
+
+export type RoundResult = { correct: boolean; base: number; speed: number; streak: number; bonus: number; points: number };
+export type CaptainState = Clocked & {
+  ok: true; channel: string | null; table_no: number; table_name: string; competing: boolean;
+  mascot_name: string | null; hint1: string | null; hint2: string | null;
+  answer: { employee_id: string; elapsed_ms: number } | null;
+  result: RoundResult | null;
+  standing: { rank: number; total: number } | null;
+  past_singers: string[];
+};
+
+export type Lantern = { table_no: number; name: string; joined: boolean; online: boolean };
+export type Standing = {
+  table_no: number; name: string; rank: number; total: number; prev_rank: number; prev_total: number;
+  base: number | null; speed: number | null; bonus: number | null; streak: number | null;
+};
+export type ScreenView = Clocked & {
+  mascot_name: string | null; mascot_image_url: string | null; hint1: string | null; hint2: string | null;
+  tables_total: number; attendance: Lantern[] | null; joined_count: number;
+  submitted: { table_no: number; name: string }[];
+  singer: { name: string; dept: string; photo_url: string | null } | null;
+  correct_tables: number[] | null;
+  standings: Standing[] | null;
+};
+export type ScreenState = ScreenView & { ok: true; channel: string | null };
+
+export type HostRound = {
+  round_no: number; mascot_name: string; mascot_image_url: string | null; singer_id: string; singer_name: string;
+  singer_photo_url: string | null; hint1: string; hint2: string;
+};
+export type HostTable = { table_no: number; name: string; token: string; competing: boolean; joined: boolean; online: boolean; answered: boolean };
+export type HostState = { screen: ScreenView; screen_key: string; rounds: HostRound[]; tables: HostTable[]; correct_so_far: number; employees: number };
+export type ActionReply = { ok: true; version: number; phase: Phase; round_no: number } | (Fail & { missing?: number[]; version?: number });

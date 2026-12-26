@@ -1,0 +1,17 @@
+:root {
+  --abyss: #04141f;
+  --deep: #0a2e42;
+  --current: #13708a;
+  --foam: #e9fbf8;
+  --foam-dim: #a9cbd1;
+  --lantern: #ff9f45; /* actions and points only */
+  --coral: #ff5d5d;   /* last 10 seconds only */
+  --display: "Phudu", "Be Vietnam Pro", sans-serif;
+  --text: "Be Vietnam Pro", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--abyss); color: var(--foam); font-family: var(--text); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--current); color: var(--foam); }

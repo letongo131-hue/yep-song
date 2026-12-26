@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+# employee lists, singers and hints never go into git
+data/*
+!data/employees.sample.csv
+*.log
