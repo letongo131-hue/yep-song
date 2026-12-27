@@ -270,17 +270,17 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 ### Water shader
 One full-screen `ogl` canvas with settings for `clarity`, `flow`, `colour`, `ripples[12]` and `part` (0-1, the water opening). Draw at 0.6 scale, and drop to 0.4 if frames average over 20 ms. If WebGL fails, show a CSS gradient. The silhouette is a neutral masked figure, or the mascot's outline if the team supplies one. `clarity` goes 0.15, then 0.35 and 0.55 with each hint.
 
-### Leaderboard: Wave Race (about 16 s)
+### Leaderboard: Wave Race (about 15-20 s)
 
 | Time | Motion |
 |---|---|
-| 0-6 s | The previous top 5 boats sit in five lanes with `prev_total`. Points land in order: base, speed, streak. Totals count up. Each boat's wave grows with its streak: ripple, wave, tsunami |
-| 6-8 s | A wave sweeps through. Boats move to their new lanes. Tables leaving the top 5 drift back and new ones ride in |
-| 8-11 s | All five race to a chequered finish line, the leader first |
-| 11-15 s | A five-step podium rises out of the water, from fifth place to first |
-| 15-16 s | Settles, with the biggest climber named |
+| 0-5 s | The boats start in last round's order with `prev_total`. Points land in order: base, speed, streak. Totals count up. Each boat's wave grows with its streak: ripple, wave, tsunami |
+| 5 s on | A wave sweeps through and the overtaking starts. Boats pass one place at a time: the faster boat pulls clear in front, then takes the lane. A table new to the top 5 comes from behind in a sixth lane and passes fifth place. A table that falls out drops back into that lane and drifts away. One overtake takes about 2 s, and a complete reshuffle up to 7 s |
+| Next 3 s | All five race to a chequered finish line, the leader first |
+| Next 3 s | A five-step podium rises out of the water, from fifth place to first |
+| Last 1 s | Settles, with the biggest climber named |
 
-In round 1 nobody has a previous score, so the five new leaders ride in together.
+In round 1 nobody has a previous score, so the five new leaders ride in together. `src/screen/overtakes.ts` works out the overtakes. `screen.html#/demo/overtake` plays table 6 taking fifth place from table 5.
 
 Boats have silk sails with the table number on them. The sail colour depends on the table number and is the same on the captain's phone. The pictures come from `tools/render_art.py`.
 

@@ -48,6 +48,7 @@ Send one prompt at a time, and check the "Done when" column before the next.
 ```
 npm install
 npm run test:search
+npm run test:race
 createdb song_test && npm run test:game && npm run test:load
 ```
 

@@ -22,7 +22,7 @@ Read `docs/SYSTEM_DESIGN.md` before any work. It is the source of truth.
 Vite, React, TypeScript (strict), @supabase/supabase-js, motion, ogl, qrcode. Hash routing, hosted on GitHub Pages. Ask before adding another dependency.
 
 ## Commands
-`npm run dev`, `npm run build`, `npm run test:search`, `npm run test:game` (needs a local Postgres database named `song_test`), `npm run dev:server` (local stand-in for Supabase with fake data), `npm run test:e2e-load`, `npm run check:realtime`
+`npm run dev`, `npm run build`, `npm run test:search`, `npm run test:race`, `npm run test:game` (needs a local Postgres database named `song_test`), `npm run dev:server` (local stand-in for Supabase with fake data), `npm run test:e2e-load`, `npm run check:realtime`
 
 ## Design
 Use the Impeccable skill for UI work and Emil Kowalski's skills for motion. If they conflict with section 7 of the design document, the document wins.

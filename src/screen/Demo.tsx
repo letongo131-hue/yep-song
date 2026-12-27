@@ -1,4 +1,4 @@
-// Replays scenes with made-up scores: screen.html#/demo/race, /race1, /finale, /attendance, /guessing, /reveal, /water/… 
+// Replays scenes with made-up scores: screen.html#/demo/race, /race1, /overtake, /finale, /attendance, /guessing, /reveal, /water/… 
 import { useMemo, useState, useEffect } from "react";
 import type { ScreenView, Standing } from "../lib/types";
 import { Stage } from "./Stage";
@@ -22,6 +22,15 @@ function standings(round: number): Standing[] {
   return row.sort((a, b) => b.total - a.total || a.table_no - b.table_no).map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
+/** Tables 1 to 5 lead in order, then table 6 takes 5th place from table 5. */
+function overtake(): Standing[] {
+  return NAMES.map((name, i) => {
+    const no = i + 1, prev_total = no <= 6 ? 2300 - no * 100 : 1600 - no * 20, speed = no === 5 ? 120 : no === 6 ? 480 : no < 5 ? 400 - no * 20 : 0, base = no <= 6 ? 500 : 0;
+    const rank = no === 5 ? 6 : no === 6 ? 5 : no;
+    return { table_no: no, name, rank, prev_rank: no, prev_total, base, speed, bonus: 0, streak: base ? 1 : 0, total: prev_total + base + speed };
+  }).sort((a, b) => a.rank - b.rank);
+}
+
 function fake(scene: string): ScreenView {
   const round = /\d/.exec(scene) ? Number(/\d/.exec(scene)![0]) : 3;
   const v: ScreenView = {
@@ -29,6 +38,7 @@ function fake(scene: string): ScreenView {
     hint1: null, hint2: null, tables_total: 50, attendance: null, joined_count: 0, submitted: [], singer: null, correct_tables: null, standings: null,
   };
   if (scene.startsWith("race")) return { ...v, phase: "leaderboard", standings: standings(round) };
+  if (scene === "overtake") return { ...v, phase: "leaderboard", standings: overtake() };
   if (scene === "finale") return { ...v, phase: "finale", round_no: 5, standings: standings(5) };
   if (scene === "attendance") return { ...v, phase: "lobby", round_no: 0 };
   if (scene.startsWith("guess")) return { ...v, phase: "guessing", starts_at: new Date(Date.now() + 3000).toISOString(), ends_at: new Date(Date.now() + 93000).toISOString() };
