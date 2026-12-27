@@ -17,10 +17,10 @@ const cases: [string, number[], number[]][] = [
 
 test("the example is a single overtake", () => assert.deepEqual(steps([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 6, 5]), [[[6, 5]]]));
 for (const [name, before, after] of cases) test(`${name}: old order, then new order, without a jump`, () => {
-  const c = plan(table(before, after), 5.4);
+  const c = plan(table(before, after), 3.8);
   assert.deepEqual(c.start.slice(0, 5), before.slice(0, 5));
   assert.deepEqual(c.finish.slice(0, 5), after.slice(0, 5));
-  assert.ok(c.dash <= 13, `the dash starts at ${c.dash}`);
+  assert.ok(c.dash <= 11.4, `the dash starts at ${c.dash}`);
   for (const no of c.start) {
     near(spot(c, no, 0).slot, c.start.indexOf(no));
     near(spot(c, no, c.dash).slot, c.finish.indexOf(no));
@@ -33,7 +33,7 @@ for (const [name, before, after] of cases) test(`${name}: old order, then new or
   }
 });
 test("the overtaking boat is clear in front while it changes lanes", () => {
-  const c = plan(table([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 6, 5]), 5.4), { at } = c.passes[0];
+  const c = plan(table([1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 6, 5]), 3.8), { at } = c.passes[0];
   assert.ok(spot(c, 6, at).x - spot(c, 5, at).x > 15);
 });
 test("no earlier scores: the leaders start in their places", () => {

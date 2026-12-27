@@ -177,11 +177,6 @@ function Result({ s, dir }: { s: CaptainState; dir: Directory | null }) {
     <Notice title="Chính xác!" script>
       <p className="who">{(s.answer && dir?.byId.get(s.answer.employee_id)?.name) ?? ""}</p>
       <p className="score num">+{points(r.points)}</p>
-      <dl className="parts num">
-        <div><dt>Trả lời đúng</dt><dd>{points(r.base)}</dd></div>
-        <div><dt>Tốc độ</dt><dd>{points(r.speed)}</dd></div>
-        {r.bonus > 0 && <div><dt>Chuỗi {r.streak} vòng đúng</dt><dd>{points(r.bonus)}</dd></div>}
-      </dl>
     </Notice>
   );
 }

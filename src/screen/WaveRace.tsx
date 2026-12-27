@@ -10,17 +10,17 @@ import { plan, spot, type Course } from "./overtakes";
 import { fit, useBeat, useCountUp, useUnit } from "./unit";
 import { play } from "./sound";
 
-const BASE = 1, BONUS = 3, SWEEP = 4, PODIUM = 6, SETTLED = 11;
+const POINTS = 1, SWEEP = 2, PODIUM = 4, SETTLED = 9;
 const TOP = 17.5, LANE = 13.2, LINE = 143;
 
-/** When each beat starts: base, speed, streak, sweep, dash, podium, 4th, 3rd, 2nd, 1st, settled. More overtakes make a longer race. */
-const beats = (points: number[], c: Course) => [...points, c.sweep, c.dash, ...[3.3, 3.9, 4.5, 5.2, 6.1, 7.4].map((s) => c.dash + s)];
+/** When each beat starts: points, sweep, dash, podium, 4th, 3rd, 2nd, 1st, settled. More overtakes make a longer race. */
+const beats = (points: number, c: Course) => [points, c.sweep, c.dash, ...[3.3, 3.9, 4.5, 5.2, 6.1, 7.4].map((s) => c.dash + s)];
 
 export function WaveRace({ view, fresh, engine, sound }: { view: ScreenView; fresh: boolean; engine: RefObject<WaterEngine | null>; sound: boolean }) {
   const all = view.standings ?? [], opening = view.round_no === 1;
   // Nobody has an earlier score after round 1, so the points land while the leaders ride in.
-  const course = useMemo(() => plan(all, opening ? 3.2 : 5.4), [view.round_no, view.standings]);
-  const beat = useBeat(beats(opening ? [0.1, 0.2, 0.3] : [2, 3.2, 4.4], course), fresh);
+  const course = useMemo(() => plan(all, opening ? 3.2 : 3.8), [view.round_no, view.standings]);
+  const beat = useBeat(beats(opening ? 0.1 : 1.8, course), fresh);
   const clock = useMotionValue(0);
   const now5 = all.filter((t) => t.rank <= 5 && t.total > 0);
   const boats = all.filter((t) => course.start.includes(t.table_no));
@@ -35,8 +35,8 @@ export function WaveRace({ view, fresh, engine, sound }: { view: ScreenView; fre
   useEffect(() => {
     if (beat === SWEEP) { engine.current?.sweep(); if (sound) play("wave"); }
     if (fresh || !sound) return;
-    if (beat >= PODIUM && beat < 10 && now5.some((t) => t.rank === 11 - beat)) play("drop", 0.8);
-    if (beat === 10 && now5.length > 0) play("reveal", 0.8);
+    if (beat >= PODIUM && beat < 8 && now5.some((t) => t.rank === 9 - beat)) play("drop", 0.8);
+    if (beat === 8 && now5.length > 0) play("reveal", 0.8);
   }, [beat, engine, sound, fresh]);
 
   return (
@@ -52,7 +52,7 @@ export function WaveRace({ view, fresh, engine, sound }: { view: ScreenView; fre
           </motion.div>
         )}
       </AnimatePresence>
-      {beat >= PODIUM && now5.length > 0 && <Podium top={now5} still={fresh} shown={(place) => beat >= 11 - place} />}
+      {beat >= PODIUM && now5.length > 0 && <Podium top={now5} still={fresh} shown={(place) => beat >= 9 - place} />}
       {beat >= PODIUM && now5.length === 0 && <p className="empty">Chưa bàn nào ghi điểm. Vòng sau nhé!</p>}
       {beat >= SETTLED && climber && (
         <motion.p className="climber" initial={fresh ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.7 }}>
@@ -63,34 +63,30 @@ export function WaveRace({ view, fresh, engine, sound }: { view: ScreenView; fre
   );
 }
 
-/** The points shown so far, in the order they land: correct answer, speed, streak. */
-const earned = (t: Standing, beat: number) => (beat >= BASE ? t.base ?? 0 : 0) + (beat >= 2 ? t.speed ?? 0 : 0) + (beat >= BONUS ? t.bonus ?? 0 : 0);
-
 function Lane({ t, beat, course, clock, opening }: { t: Standing; beat: number; course: Course; clock: MotionValue<number>; opening: boolean }) {
   const u = useUnit();
-  const shown = useCountUp(beat >= SWEEP ? t.total : t.prev_total + earned(t, beat), 850, t.prev_total);
+  const shown = useCountUp(beat >= POINTS ? t.total : t.prev_total, 1200, t.prev_total);
   const at = useTransform(clock, (s) => spot(course, t.table_no, s));
   const y = useTransform(at, (p) => (TOP + p.lane * LANE) * u);
   const x = useTransform(() => (at.get().x - (opening ? 45 * Math.max(0, 1 - clock.get() / 1.8) ** 3 : 0)) * u);
   const opacity = useTransform(() => at.get().alpha * Math.min(1, clock.get() / 0.5));
   const text = useTransform(at, (p) => p.text);
   const zIndex = useTransform(at, (p) => 1 + Math.round(p.slot));
-  const landing = !opening && beat >= BASE && beat <= BONUS ? [t.base, t.speed, t.bonus][beat - 1] : null;
-  const label = beat === 1 ? "đúng" : beat === 2 ? "tốc độ" : `chuỗi ${t.streak}`;
+  const gain = !opening && beat === POINTS ? t.total - t.prev_total : 0;
   return (
     <motion.div className="lane" style={{ y, opacity, zIndex }}>
       <motion.div className="float" style={{ x }}>
-        <Boat no={t.table_no} size={16.5} streak={beat >= BONUS ? t.streak ?? 0 : Math.max(0, (t.streak ?? 0) - 1)} racing />
+        <Boat no={t.table_no} size={16.5} streak={beat >= POINTS ? t.streak ?? 0 : Math.max(0, (t.streak ?? 0) - 1)} racing />
       </motion.div>
       <motion.div className="tag" style={{ opacity: text }}>
         <span className="who" style={{ fontSize: `calc(var(--u) * ${fit(t.name, 27, 6.6, 4.6)})` }}>{t.name}</span>
         <span className="total num">{points(shown)}</span>
         <AnimatePresence>
-          {landing ? (
-            <motion.span key={beat} className="gain num" initial={{ opacity: 0, y: "60%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
-              +{points(landing)} {label}
+          {gain > 0 && (
+            <motion.span key="gain" className="gain num" initial={{ opacity: 0, y: "60%" }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}>
+              +{points(gain)}
             </motion.span>
-          ) : null}
+          )}
         </AnimatePresence>
       </motion.div>
     </motion.div>

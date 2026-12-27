@@ -111,9 +111,6 @@ button:active:not(:disabled) { transform: scale(0.97); }
 
 /* ---------- results ---------- */
 .score { font: 700 82px/1.15 "Playfair Display", var(--text); font-feature-settings: "lnum"; text-shadow: 0 4px 24px rgb(255 160 60 / 0.4); }
-.parts { width: 100%; margin: 4px 0 0; display: grid; }
-.parts div { display: flex; justify-content: space-between; padding: 8px 4px; border-top: 1px solid rgb(143 194 255 / 0.45); }
-.parts dt { text-align: left; } .parts dd { margin: 0; font-weight: 800; }
 .rank { display: flex; align-items: baseline; gap: 14px; font-size: 32px; }
 .rank b { font-size: 120px; line-height: 1.1; padding-right: 0.05em; }
 .lead .gold { font-size: 24px; font-weight: 800; }

@@ -195,7 +195,7 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 | Sent | "Đã chốt!" with the name and answer time. Show this only after the server accepts |
 | Sending trouble | "Đang gửi lại…" Retry every second until 1 s after time. The server records when a try arrives, not when the captain tapped |
 | Closed, no answer | "Hết giờ! Chờ vòng sau nhé" |
-| Revealed | Wait 5 s so the stage comes first, then points: base + speed + streak |
+| Revealed | Wait 5 s so the stage comes first, then the total points for the round, as one number |
 | Leaderboard | Wait 12 s, then own rank and total |
 | Finale | "Nhìn lên màn hình!" No rank until `finished` |
 | `OTHER_TABLE` | "Máy này đã đăng nhập cho bàn khác." |
@@ -270,12 +270,12 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 ### Water shader
 One full-screen `ogl` canvas with settings for `clarity`, `flow`, `colour`, `ripples[12]` and `part` (0-1, the water opening). Draw at 0.6 scale, and drop to 0.4 if frames average over 20 ms. If WebGL fails, show a CSS gradient. The silhouette is a neutral masked figure, or the mascot's outline if the team supplies one. `clarity` goes 0.15, then 0.35 and 0.55 with each hint.
 
-### Leaderboard: Wave Race (about 15-20 s)
+### Leaderboard: Wave Race (about 13-18 s)
 
 | Time | Motion |
 |---|---|
-| 0-5 s | The boats start in last round's order with `prev_total`. Points land in order: base, speed, streak. Totals count up. Each boat's wave grows with its streak: ripple, wave, tsunami |
-| 5 s on | A wave sweeps through and the overtaking starts. Boats pass one place at a time: the faster boat pulls clear in front, then takes the lane. A table new to the top 5 comes from behind in a sixth lane and passes fifth place. A table that falls out drops back into that lane and drifts away. One overtake takes about 2 s, and a complete reshuffle up to 7 s |
+| 0-4 s | The boats start in last round's order with `prev_total`. Each table's points for the round land as one number, and its total counts up. Base, speed and streak are never shown separately. Each boat's wave grows with its streak: ripple, wave, tsunami |
+| 4 s on | A wave sweeps through and the overtaking starts. Boats pass one place at a time: the faster boat pulls clear in front, then takes the lane. A table new to the top 5 comes from behind in a sixth lane and passes fifth place. A table that falls out drops back into that lane and drifts away. One overtake takes about 2 s, and a complete reshuffle up to 7 s |
 | Next 3 s | All five race to a chequered finish line, the leader first |
 | Next 3 s | A five-step podium rises out of the water, from fifth place to first |
 | Last 1 s | Settles, with the biggest climber named |
