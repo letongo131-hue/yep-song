@@ -11,12 +11,14 @@ Already ran an earlier version? Run `supabase/remove_old_version.sql` first. It 
 4. For each host, run: `insert into game.hosts select id from auth.users where email = 'you@company.com';`
 5. Keep the `game` schema out of the exposed schemas in the API settings.
 6. In Realtime settings, turn off **Allow public access**, and set **Max concurrent clients** to 100 if you can edit it.
-7. Copy `.env.example` to `.env` and fill in the project URL and publishable key.
+7. Put the project URL and publishable key in `.env.production`. The website is built with them. Both are visible in the web page anyway, so they are safe in the repo. Never put a secret key there.
 
 ## 2. Set up GitHub
-1. Create a repo and push this folder. GitHub Pages on a private repo needs a paid GitHub plan. A public repo is safe here because names, singers and QR tokens are only in Supabase.
+The repo starts **private**, and the website stays off until its owner makes it public. On the free GitHub plan, Pages only works for public repos. A public repo is safe here because names, singers and QR tokens are only in Supabase.
+
+1. In Settings > General, at the bottom, choose **Change visibility** and make the repo public.
 2. In Settings > Pages, choose **GitHub Actions** as the source.
-3. In Settings > Secrets and variables > Actions > **Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. In Actions > Deploy, choose **Run workflow**. Later changes go live by themselves on every push to `main`.
 
 `keepalive.yml` stops the Free project from pausing. In Actions, run it once by hand to check that it works.
 

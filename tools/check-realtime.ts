@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 
-const env = Object.fromEntries((existsSync(".env") ? readFileSync(".env", "utf8") : "").split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]));
+const env = Object.fromEntries([".env.production", ".env"].map((f) => (existsSync(f) ? readFileSync(f, "utf8") : "")).join("\n").split(/\r?\n/).filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).trim()]));
 const url = process.env.VITE_SUPABASE_URL ?? env.VITE_SUPABASE_URL ?? "http://localhost:54329", key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "local";
 const screenKey = /#\/([0-9a-f-]{36})/.exec(process.argv[2] ?? "")?.[1];
 if (!screenKey) { console.error("Give the audience screen link in quotes."); process.exit(2); }
