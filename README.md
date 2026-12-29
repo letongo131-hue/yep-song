@@ -46,12 +46,20 @@ Send one prompt at a time, and check the "Done when" column before the next.
 - Audience screen: copy the link from the host console, then open it with `tools/open-screen.bat` (Windows) or `tools/open-screen.command` (Mac)
 - Host: `https://YOUR-SITE/host.html`
 
+## Try the demo
+Sign in to the host page, open **Chuẩn bị** and press **Nạp dữ liệu demo**. It only appears while there is no employee list. A few phones are enough, because the computer answers for the empty tables. Press **Xoá dữ liệu demo** before importing the real list.
+
+## Stress test the live site
+In Settings > Secrets and variables > Actions > **Secrets**, add `LOAD_EMAIL` and `LOAD_PASSWORD` (a host login). Then run **Stress test the live site** in Actions. It takes about 4 minutes. Never run it during the show.
+
 ## Tests
 ```
 npm install
 npm run test:search
 npm run test:race
 createdb song_test && npm run test:game && npm run test:load
+npm run dev:server      # leave it running, then in a second window:
+npm run test:stress
 ```
 
 ## 5. Practise on one laptop
@@ -69,7 +77,7 @@ To replay a scene on the audience page with fake scores, open `screen.html#/demo
 `attendance`, `guess1` to `guess5`, `reveal1` to `reveal5`, `race1` to `race4`, `finale`, `perform1` to `perform5`.
 
 ## 6. Still to check on the real thing
-- `npm run check:realtime -- "AUDIENCE LINK"` after Supabase is set up. If an unsigned phone is refused, the game runs on polling. Phones then open the search box up to 5 seconds late, at a cost of up to about 30 speed points.
+- `npm run check:realtime -- "AUDIENCE LINK"` after Supabase is set up. If an unsigned phone is refused, the game runs on polling. Phones then open the search box up to 2 seconds later, inside the 3-second countdown.
 - The captain page on iPhone Safari, Android Chrome and Zalo's built-in browser.
 - The audience screen at 60 fps on the event laptop, and `screen.html#/KEY/test` on the LED wall.
 - `test:e2e-load` against a second Free Supabase project (settings are at the top of `tests/load.ts`).

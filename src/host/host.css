@@ -41,6 +41,7 @@ h1 { font: 800 30px/1.3 var(--display); } h2 { font: 600 21px/1.35 var(--display
 @keyframes due { to { transform: scale(1.02); } }
 @media (prefers-reduced-motion: reduce) { .hint-button.due { animation: none; } }
 .done { padding: 16px 18px; border-radius: 12px; background: #0c3a4e; }
+.demo { display: grid; gap: 8px; padding: 12px 14px; border: 1px dashed var(--lantern); border-radius: 10px; } .demo label { display: flex; gap: 10px; align-items: center; font-weight: 400; }
 .more { margin-top: 8px; } .menu { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .standings { list-style: none; } .standings li { display: flex; justify-content: space-between; padding: 6px 2px; border-bottom: 1px solid #14465a; }
 .side { display: grid; gap: 12px; align-content: start; min-width: 0; }

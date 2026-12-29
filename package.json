@@ -11,6 +11,7 @@
     "test:race": "tsx --test tests/overtakes.test.ts",
     "test:game": "tsx --test tests/game.test.ts",
     "test:load": "tsx tests/load.local.ts",
+    "test:stress": "tsx tests/stress.ts",
     "test:e2e-load": "tsx tests/load.ts",
     "check:realtime": "tsx tools/check-realtime.ts"
   },

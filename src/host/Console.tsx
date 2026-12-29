@@ -5,6 +5,7 @@ import type { HostState, HostTable, Phase } from "../lib/types";
 import { Stage } from "../screen/Stage";
 import { act, api, explain, type Action, type Employee } from "./api";
 import { Confirm, Dialog, PersonPicker, site, type Ask } from "./ui";
+import type { Demo } from "./demo";
 import { clearResults, downloadResults, savedResults } from "./results";
 
 const PHASE: Record<Phase, string> = {
@@ -13,7 +14,7 @@ const PHASE: Record<Phase, string> = {
 };
 const names = (t: HostTable[]) => t.map((x) => x.table_no).join(", ");
 
-export function Console({ s, live, fresh }: { s: HostState; live: Live<HostState>; fresh: boolean }) {
+export function Console({ s, live, fresh, demo }: { s: HostState; live: Live<HostState>; fresh: boolean; demo: Demo }) {
   const v = s.screen;
   const now = useServerNow(live.now, 200);
   const clock = guessClock(v, now);
@@ -116,6 +117,12 @@ export function Console({ s, live, fresh }: { s: HostState; live: Live<HostState
         {note && <p className="error" role="alert">{note}</p>}
         {tie && <p className="error" role="alert">{top[0].name} và {top[1].name} bằng điểm. Hệ thống đã xét số câu đúng rồi tổng thời gian. Nếu vẫn bằng nhau, hãy phân định trên sân khấu.</p>}
 
+        {demo.on && (
+          <div className="demo">
+            <p><b>Bản demo, tên người là giả.</b>{round && v.phase !== "finished" && <> Đáp án vòng này: <b>{round.singer_name}</b>.</>}</p>
+            <label><input type="checkbox" checked={demo.bots} onChange={(e) => demo.setBots(e.target.checked)} />Máy trả lời thay các bàn chưa đăng nhập</label>
+          </div>
+        )}
         <div className="more">
           <button aria-expanded={menu} onClick={() => setMenu(!menu)}>Thao tác khác</button>
           {menu && (

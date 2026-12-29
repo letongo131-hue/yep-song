@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { HostRound, HostState } from "../lib/types";
 import { api, explain, type Employee } from "./api";
 import { readPeople } from "./csv";
+import { clearDemo, loadDemo } from "./demo";
 import { Confirm, PersonPicker, type Ask } from "./ui";
 
-export function Setup({ s, refresh }: { s: HostState; refresh: () => Promise<void> }) {
+export function Setup({ s, demo, refresh }: { s: HostState; demo: boolean; refresh: () => Promise<void> }) {
   const [people, setPeople] = useState<Employee[]>([]);
   const load = useCallback(() => api.employees().then(setPeople).catch(() => {}), []);
   useEffect(() => { void load(); }, [load, s.employees]);
@@ -18,14 +19,42 @@ export function Setup({ s, refresh }: { s: HostState; refresh: () => Promise<voi
     <div className="setup">
       <ul className="checks">{checks.map(([t, ok]) => <li key={t} className={ok ? "ok" : ""}><i aria-hidden="true" />{t}<span className="sr">{ok ? ": xong" : ": chưa xong"}</span></li>)}</ul>
       {!editable && <p className="error">Trò chơi đang chạy: chỉ sửa được các vòng chưa có điểm.</p>}
+      {(demo || s.employees === 0) && <DemoData s={s} on={demo} refresh={refresh} />}
       <Employees count={s.employees} editable={editable} refresh={refresh} />
-      <TablesForm s={s} editable={editable} refresh={refresh} />
+      <TablesForm key={String(demo)} s={s} editable={editable} refresh={refresh} />
       <section>
         <h2>5 vòng</h2>
         <p className="hint">Chỉ host và nhóm chuẩn bị được biết trang này. Ảnh: tải lên Supabase Storage rồi dán link. Ảnh mascot nền trong suốt sẽ thành bóng dưới nước.</p>
-        {[1, 2, 3, 4, 5].map((n) => <RoundForm key={n} n={n} saved={s.rounds.find((r) => r.round_no === n)} people={people} refresh={refresh} />)}
+        {[1, 2, 3, 4, 5].map((n) => <RoundForm key={`${n} ${demo}`} n={n} saved={s.rounds.find((r) => r.round_no === n)} people={people} refresh={refresh} />)}
       </section>
     </div>
+  );
+}
+
+/** Offered only while there is no real employee list, so it can never replace one. */
+function DemoData({ s, on, refresh }: { s: HostState; on: boolean; refresh: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [ask, setAsk] = useState<Ask | null>(null);
+  const run = async (f: () => Promise<void>) => {
+    setBusy(true); setError("");
+    try { await f(); } catch (e) { setError(explain(e)); }
+    await refresh();
+    setBusy(false);
+  };
+  const ready = s.screen.phase === "waiting" || s.screen.phase === "lobby";
+  return (
+    <section>
+      <h2>Chơi thử với dữ liệu demo</h2>
+      {on ? <p className="hint">Đang dùng 300 tên giả và 5 vòng mẫu. Xoá dữ liệu demo trước khi nhập danh sách thật. Các bàn và thẻ QR được giữ lại.</p>
+        : <p className="hint">Nạp 300 tên giả, 5 vòng mẫu, và 50 bàn nếu chưa có bàn nào. Không cần đủ người: máy sẽ trả lời thay các bàn trống.</p>}
+      <div className="row">
+        {on ? <button className="danger" disabled={busy} onClick={() => setAsk({ title: "Xoá dữ liệu demo?", yes: "Xoá demo", danger: true, run: () => run(clearDemo),
+              body: <p>Xoá tên giả, 5 vòng mẫu và mọi điểm chơi thử, rồi đăng xuất các bàn. Các bàn và thẻ QR được giữ lại.</p> })}>Xoá dữ liệu demo</button>
+          : <button className="main" disabled={busy || !ready} onClick={() => void run(() => loadDemo(s))}>{busy ? "Đang nạp…" : "Nạp dữ liệu demo"}</button>}
+      </div>
+      {!on && !ready && <p className="hint">Trò chơi vừa rồi chưa được đặt lại. Vào Điều khiển, Thao tác khác, Làm lại từ đầu.</p>}
+      {error && <p className="error" role="status">{error}</p>}
+      {ask && <Confirm ask={ask} onClose={() => setAsk(null)} />}
+    </section>
   );
 }
 

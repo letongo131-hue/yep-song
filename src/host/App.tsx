@@ -5,6 +5,7 @@ import type { HostState } from "../lib/types";
 import { api, client } from "./api";
 import { useHash } from "./ui";
 import { useAutoLock } from "./autolock";
+import { useDemo } from "./demo";
 import { saveResults } from "./results";
 import { Console } from "./Console";
 import { Setup } from "./Setup";
@@ -49,6 +50,7 @@ function Host() {
   const hash = useHash();
   const s = snap.state;
   useAutoLock(s, live);
+  const demo = useDemo(s);
   useEffect(() => { if (s) saveResults(s.screen); }, [s?.screen.version, s?.screen.phase]);
   const out = () => void client.auth.signOut({ scope: "local" });
   if (snap.error === "NOT_HOST") return <div className="signin"><h1>Chưa có quyền</h1><p>Tài khoản này chưa có trong danh sách host. Thêm nó theo bước 1.4 trong README, rồi tải lại trang.</p><button onClick={out}>Đăng xuất</button></div>;
@@ -57,7 +59,7 @@ function Host() {
   return (
     <div className="host">
       <nav>
-        <strong>Sóng</strong>
+        <strong>Sóng{demo.on && " (demo)"}</strong>
         <a href="#/" aria-current={hash !== "#/setup" ? "page" : undefined}>Điều khiển</a>
         <a href="#/setup" aria-current={hash === "#/setup" ? "page" : undefined}>Chuẩn bị</a>
         <a href="#/qr">Thẻ QR</a>
@@ -65,7 +67,7 @@ function Host() {
         <span className={snap.online ? "net" : "net bad"} role="status">{snap.online ? "Đã kết nối" : "Mất mạng, đang thử lại…"}</span>
         <button onClick={out}>Đăng xuất</button>
       </nav>
-      {hash === "#/setup" ? <Setup s={s} refresh={live.refresh} /> : <Console s={s} live={live} fresh={snap.fresh} />}
+      {hash === "#/setup" ? <Setup s={s} demo={demo.on} refresh={live.refresh} /> : <Console s={s} live={live} fresh={snap.fresh} demo={demo} />}
     </div>
   );
 }

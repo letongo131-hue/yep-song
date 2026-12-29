@@ -50,7 +50,7 @@ There is no app server. Three things keep it quick:
 | Client | Realtime | Polling |
 |---|---|---|
 | Waiting page | never | every 10 s, spread randomly, only while visible |
-| Captain, logged in | yes | every 4 s while Realtime is connected, every 1 s while guessing if it is not, 5 s otherwise |
+| Captain, logged in | yes | every 4 s while Realtime is connected, every 1 s while guessing and 2 s while performing if it is not, 5 s otherwise |
 | Big screen | first 3 only | every 1 s |
 | Host console | never | every 1 s, and straight after its own actions |
 | "Table taken" page | never | never |
@@ -244,6 +244,7 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 - Table grid with logged-in, online and answered lights. Tapping a table offers release or paper answer.
 - After every round, save the standings to `localStorage` and offer a CSV download. The Free plan has no backups, and this lets you finish on paper if the internet fails.
 - Shows the big screen link with a copy button.
+- **Demo:** while there is no employee list, Setup offers 300 made-up people, five sample rounds and 50 tables in one click. The console then shows each answer, and the computer answers for tables where nobody has logged in. Demo people carry "(demo)" in their department. None of this is available with a real list.
 - Setup: CSV import (UTF-8, columns `name,dept`, with a preview). `DUPLICATE_PERSON` lists people with the same name and department, so the team can write something like "Kế toán HN" and "Kế toán HCM", 50 tables, 5 rounds, checklist.
 - `/host.html#/qr`: 50 A6 cards, four per A4, with a large table number and "Chờ hiệu lệnh MC rồi quét". Print only from the final web address, because the address is inside the code.
 
@@ -303,6 +304,8 @@ Use springs for boats and ease-out for text. Every sequence can be skipped by th
 | 6 | Load test and hardening | See below |
 
 **Load test (`tests/load.ts`):** 50 simulated captains against a second Free Supabase project, five rounds, with all 50 submitting within 1 second. Run it once with Realtime and once with polling only. Pass: no lost answers, 95% of replies under 500 ms, pop-ups within 1.5 seconds, and no more than 53 connections in the Realtime report. `tests/load.local.ts` covers the database alone.
+
+**Stress test (`tests/stress.ts`):** full games with 50 phones, a waiting crowd, 4 screens and 2 hosts, while things go wrong: phones racing for one table, every phone reloading mid-round, no Realtime, repeated answers, fake QR codes and answers in the last two seconds. It runs locally, or against the live site from Actions > **Stress test the live site**. It uses the demo people and stops without changing anything if it finds a real employee list or an open game.
 
 ## 9. Event night
 

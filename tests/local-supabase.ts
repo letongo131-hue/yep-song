@@ -6,7 +6,7 @@ import type { Socket } from "node:net";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import pg from "pg";
-import { fakeEmployees, HINTS, MASCOTS } from "./fake-data.ts";
+import { fakeEmployees, HINTS, MASCOTS } from "../src/host/demo-data.ts";
 
 const url = new URL(process.env.TEST_DATABASE_URL ?? "postgres://postgres@localhost:5432/song_test");
 if (!["localhost", "127.0.0.1"].includes(url.hostname) || url.pathname !== "/song_test") throw new Error("local song_test only");

@@ -3,7 +3,7 @@
 // Add LOAD_REALTIME=off for polling only. Without LOAD_URL it uses npm run dev:server.
 import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
-import { fakeEmployees } from "./fake-data.ts";
+import { fakeEmployees } from "../src/host/demo-data.ts";
 
 const url = process.env.LOAD_URL ?? "http://localhost:54329", key = process.env.LOAD_KEY ?? "local";
 const local = new URL(url).hostname === "localhost", realtime = process.env.LOAD_REALTIME !== "off";
