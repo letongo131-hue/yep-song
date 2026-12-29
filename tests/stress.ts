@@ -179,7 +179,7 @@ async function play(ask: (fn: string, args?: object) => Promise<any>, people: { 
   const round = async (n: number, title: string, run: (singer: string, answer: (p: Phone) => Promise<void>) => Promise<void>) => {
     part = `round ${n}`;
     console.log(`\nRound ${n}: ${title}`);
-    await act("start_performance"); await act("open_guessing");
+    await act("start_performance"); await sleep(6000); await act("open_guessing"); // real acts last minutes; phones need one check to notice it
     const singer = (await state()).rounds.find((r: any) => r.round_no === n).singer_id;
     for (let i = 0; i < 60 && phones.some((p) => p.state?.phase !== "guessing"); i++) await sleep(100);
     await sleep(3300);
@@ -238,13 +238,15 @@ async function play(ask: (fn: string, args?: object) => Promise<any>, people: { 
   check(phones.every((p) => p.state.phase !== "finale" || !p.state.standing), "phones do not give away the winner in the finale");
   check((picture?.standings ?? []).length === N, "the big screen has the final ranking");
 
-  const lag = new Map<string, number[]>();
-  for (const [v, m] of moves) for (const p of phones) { const at = p.seen.get(v); if (at) { const l = lag.get(m.action) ?? []; l.push(at - m.at); lag.set(m.action, l); } }
+  // Round 3 is played without live connections, so its phones only find out by asking.
+  const opens = [...moves].filter(([, m]) => m.action === "open_guessing").map(([v, m]) => phones.flatMap((p) => (p.seen.has(v) ? [p.seen.get(v)! - m.at] : [])));
+  const withLive = opens.filter((_, i) => i !== 2).flat(), without = opens[2] ?? [];
   console.log(`\nAnswer confirmed on the phone: ${line(took)}`);
   console.log(`Answer visible on the big screen: ${line(pops)}`);
-  console.log(`Round opens on the phones after the host's press: ${line(lag.get("open_guessing") ?? [])} (includes round 3 without live connections)`);
+  console.log(`Round opens on the phones after the host's press: ${line(withLive)}`);
+  console.log(`The same without live connections: ${line(without)}`);
   check(pct(took, 0.95) < 1500, "95% of answers are confirmed within 1.5 s");
-  check(pct(lag.get("open_guessing") ?? [], 1) < 3500, "every phone opens the round within 3.5 s of the host's press");
+  check(pct([...withLive, ...without], 1) < 3500, "every phone knows the round is open within 3.5 s of the host's press");
   check(pct(pops, 1) < 3500, "every answer reaches the big screen within 3.5 s");
   running = false;
   await Promise.all([crowd, screens, hosts]);
