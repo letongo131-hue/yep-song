@@ -10,7 +10,9 @@ import { Search } from "./Search";
 import { useSubmit } from "./submit";
 
 const interval = (s: CaptainState | null, live: boolean) =>
-  s?.phase === "finished" ? 60_000 : live ? 4000 : s?.phase === "guessing" ? 1000 : s?.phase === "performing" ? 2000 : 5000;
+  s?.phase === "finished" ? 60_000
+    : s?.phase === "performing" ? 2000 // a phone that misses the poke still opens inside the 3-second countdown
+    : live ? 4000 : s?.phase === "guessing" ? 1000 : 5000;
 
 export function Captain({ token, device, onLost }: { token: string; device: string; onLost: () => void }) {
   const [snap, live] = useLive(() => new Live<CaptainState>({

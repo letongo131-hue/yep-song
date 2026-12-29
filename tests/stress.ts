@@ -87,7 +87,7 @@ class Phone {
       .subscribe((s) => { if (this.socket === c) this.joined = s === "SUBSCRIBED"; });
   }
   drop() { const c = this.socket; this.socket = null; this.joined = false; if (c) void c.removeAllChannels().then(() => c.realtime.disconnect()); }
-  async loop() { while (running) { await sleep(this.joined ? 4000 : this.state?.phase === "guessing" ? 1000 : this.state?.phase === "performing" ? 2000 : 5000); await this.refresh(); } }
+  async loop() { while (running) { await sleep(this.state?.phase === "performing" ? 2000 : this.joined ? 4000 : this.state?.phase === "guessing" ? 1000 : 5000); await this.refresh(); } }
   /** Sends every second until a reply arrives, up to 1 s after time. */
   async answer(employee: string): Promise<any> {
     const end = Date.now() + Date.parse(this.state.ends_at) - Date.parse(this.state.server_now) + 1000;
@@ -244,6 +244,7 @@ async function play(ask: (fn: string, args?: object) => Promise<any>, people: { 
   console.log(`Answer visible on the big screen: ${line(pops)}`);
   console.log(`Round opens on the phones after the host's press: ${line(lag.get("open_guessing") ?? [])} (includes round 3 without live connections)`);
   check(pct(took, 0.95) < 1500, "95% of answers are confirmed within 1.5 s");
+  check(pct(lag.get("open_guessing") ?? [], 1) < 3500, "every phone opens the round within 3.5 s of the host's press");
   check(pct(pops, 1) < 3500, "every answer reaches the big screen within 3.5 s");
   running = false;
   await Promise.all([crowd, screens, hosts]);

@@ -50,7 +50,7 @@ There is no app server. Three things keep it quick:
 | Client | Realtime | Polling |
 |---|---|---|
 | Waiting page | never | every 10 s, spread randomly, only while visible |
-| Captain, logged in | yes | every 4 s while Realtime is connected, every 1 s while guessing and 2 s while performing if it is not, 5 s otherwise |
+| Captain, logged in | yes | every 2 s while performing, otherwise every 4 s while Realtime is connected. Without it, every 1 s while guessing and 5 s in other phases |
 | Big screen | first 3 only | every 1 s |
 | Host console | never | every 1 s, and straight after its own actions |
 | "Table taken" page | never | never |
