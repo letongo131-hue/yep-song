@@ -19,7 +19,7 @@ export function Setup({ s, demo, refresh }: { s: HostState; demo: boolean; refre
     <div className="setup">
       <ul className="checks">{checks.map(([t, ok]) => <li key={t} className={ok ? "ok" : ""}><i aria-hidden="true" />{t}<span className="sr">{ok ? ": xong" : ": chưa xong"}</span></li>)}</ul>
       {!editable && <p className="error">Trò chơi đang chạy: chỉ sửa được các vòng chưa có điểm.</p>}
-      {(demo || s.employees === 0) && <DemoData s={s} on={demo} refresh={refresh} />}
+      {(demo || s.employees === 0) && <DemoData s={s} on={demo && s.rounds.length === 5} refresh={refresh} />}
       <Employees count={s.employees} editable={editable} refresh={refresh} />
       <TablesForm key={String(demo)} s={s} editable={editable} refresh={refresh} />
       <section>

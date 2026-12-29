@@ -30,7 +30,7 @@ async function rpc(fn: string, args: object, as = ""): Promise<any> {
   try {
     const r = await fetch(`${url}/rest/v1/rpc/${fn}`, { method: "POST", signal: AbortSignal.timeout(6000), body: JSON.stringify(args),
       headers: { apikey: key, "content-type": "application/json", ...(as ? { authorization: `Bearer ${as}` } : {}) } });
-    const body = await r.json();
+    const text = await r.text(), body = text ? JSON.parse(text) : null; // a function without a result answers with an empty page
     if (!r.ok) throw new Error(`HTTP ${r.status} ${body?.message ?? ""}`);
     t.ms.push(performance.now() - t0);
     return body;
@@ -120,7 +120,7 @@ async function games() {
     if (mine) await ask("host_import_employees", { p_rows: demoPeople() });
     if (before.tables.length === 0) await ask("host_save_tables", { p_rows: demoTables() });
     const people = await ask("host_get_directory");
-    if (mine) for (const r of demoRounds<any>(people)) await ask("host_save_round", { p_round: r.round, p_mascot: r.mascot, p_mascot_url: null, p_singer: r.singer, p_photo_url: null, p_hint1: r.hint1, p_hint2: r.hint2 });
+    if (mine || before.rounds.length < 5) for (const r of demoRounds<any>(people)) await ask("host_save_round", { p_round: r.round, p_mascot: r.mascot, p_mascot_url: null, p_singer: r.singer, p_photo_url: null, p_hint1: r.hint1, p_hint2: r.hint2 });
     await play(ask, people);
   } finally {
     running = false;
