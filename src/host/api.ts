@@ -11,6 +11,7 @@ export const api = {
   screens: () => rpc<number>(client, "host_get_screens"),
   employees: () => rpc<Employee[]>(client, "host_get_directory"),
   release: (table: number) => rpc<null>(client, "host_release_table", { p_table: table }),
+  setTableOn: (table: number, on: boolean) => rpc<{ ok: boolean }>(client, "host_set_table_on", { p_table: table, p_on: on }),
   submitFor: (table: number, employee: string) => rpc<Submitted | Fail>(client, "host_submit_for", { p_table: table, p_employee: employee }),
   importEmployees: (rows: { name: string; dept: string }[]) => rpc<number>(client, "host_import_employees", { p_rows: rows }),
   saveTables: (rows: { table_no: number; name: string; competing: boolean }[]) => rpc<number>(client, "host_save_tables", { p_rows: rows }),

@@ -31,17 +31,17 @@ function overtake(): Standing[] {
   }).sort((a, b) => a.rank - b.rank);
 }
 
-const DRAW = [30, 57, 11, 69, 65, 4, 88, 23, 41, 72, 17, 36, 90, 52, 8, 61, 29, 45, 78, 13, 34];
+const DRAW = [30, 47, 11, 39, 25, 4, 48, 23, 41, 2, 17, 36, 50, 32, 8, 21, 29, 45, 38, 13, 34];
 /** #/demo/loto calls a number every 2 seconds. loto-kinh and loto-donggiai end in a win, loto-xong is the closing picture. */
 function loto(scene: string, n: number): ScreenView["loto"] {
-  const base = { run: 1, version: n, near: 0, winners: [] }, step = Math.floor(n / 3);
+  const base = { run: 1, max: 50, version: n, near: 0, winners: [] }, step = Math.floor(n / 3);
   const win = (no: number, row_no: number, numbers: number[], seq: number) => ({ table_no: no, name: `Bàn ${no}`, row_no, numbers, seq });
-  if (scene === "loto-xong") return { ...base, phase: "closed", calls: DRAW, winners: [win(12, 1, [5, 30, 57, 69, 70], 18), win(31, 4, [11, 26, 43, 56, 86], 21)] };
+  if (scene === "loto-xong") return { ...base, phase: "closed", calls: DRAW, winners: [win(12, 1, [8, 17, 30, 39, 44], 18), win(31, 4, [4, 11, 23, 34, 41], 21)] };
   if (step === 0) return { ...base, phase: "ready", calls: [] };
   if (scene === "loto") return { ...base, phase: "playing", calls: DRAW.slice(0, step - 1), near: Math.max(0, step - 9) };
   if (step < 3) return { ...base, phase: "playing", calls: DRAW.slice(0, 15 + step), near: 6 };
-  const calls = [...DRAW.slice(0, 17), 70];
-  return { ...base, phase: "won", calls, winners: scene === "loto-donggiai" ? [win(12, 1, [5, 30, 57, 69, 70], 18), win(31, 4, [10, 29, 30, 69, 70], 18)] : [win(12, 1, [5, 30, 57, 69, 70], 18)] };
+  const calls = [...DRAW.slice(0, 17), 44];
+  return { ...base, phase: "won", calls, winners: scene === "loto-donggiai" ? [win(12, 1, [8, 17, 30, 39, 44], 18), win(31, 4, [4, 11, 29, 36, 44], 18)] : [win(12, 1, [8, 17, 30, 39, 44], 18)] };
 }
 
 function fake(scene: string): ScreenView {

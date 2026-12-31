@@ -36,12 +36,12 @@ export function LotoPhone({ table, name, loto, online }: Props) {
           {message ? <p className="message">{message}</p> : <><p className="name">{name}</p><p className="before num">{before.join(" · ")}</p></>}
         </div>
         {last !== undefined && <b className="last num" key={calls.length}>{last}</b>}
-        <button className="all" onClick={() => setBoard(true)}>1–90</button>
+        <button className="all" onClick={() => setBoard(true)}>1–{loto.max}</button>
       </header>
       <div className="ticket">
         {[0, 3, 6].map((from) => (
           <div className="block" key={from}>
-            {rows.slice(from, from + 3).map((row, r) => grid(row).map((n, c) => {
+            {rows.slice(from, from + 3).map((row, r) => grid(row, loto.max).map((n, c) => {
               if (n === null) return <i key={`${r}-${c}`} />;
               const on = marks.has(n), won = mine?.row_no === from + r + 1;
               return <button key={`${r}-${c}`} className={`num${on ? " on" : ""}${won ? " won" : ""}`} aria-pressed={on} disabled={!open} onClick={() => toggle(n)}>{n}</button>;
@@ -60,7 +60,7 @@ export function LotoPhone({ table, name, loto, online }: Props) {
       {board && (
         <div className="board" role="dialog" aria-label="Các số đã gọi">
           <div className="board-head"><p>Đã gọi <b className="num">{calls.length}</b> số</p><button className="quiet" autoFocus onClick={() => setBoard(false)}>Đóng</button></div>
-          <ol className="num">{Array.from({ length: 90 }, (_, i) => <li key={i} className={i + 1 === last ? "in new" : calls.includes(i + 1) ? "in" : ""}>{i + 1}</li>)}</ol>
+          <ol className="num" style={{ gridTemplate: `repeat(10, minmax(0, 1fr)) / repeat(${loto.max === 90 ? 9 : Math.ceil(loto.max / 10)}, minmax(0, 1fr))` }}>{Array.from({ length: loto.max }, (_, i) => <li key={i} className={i + 1 === last ? "in new" : calls.includes(i + 1) ? "in" : ""}>{i + 1}</li>)}</ol>
         </div>
       )}
     </div>

@@ -19,7 +19,7 @@ export function QrCards({ tables }: { tables: HostTable[] }) {
     return () => { alive = false; };
   }, [key]);
   const temporary = rehearsal() || !location.protocol.startsWith("https") || /^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname);
-  const playing = tables.filter((t) => t.competing).length;
+  const playing = tables.length;
   const sheets = Array.from({ length: Math.ceil(tables.length / 4) }, (_, i) => tables.slice(i * 4, i * 4 + 4));
   return (
     <div className="qr">
@@ -33,7 +33,7 @@ export function QrCards({ tables }: { tables: HostTable[] }) {
         <h2>Phiếu Lô tô (A5)</h2>
         <button className="main" disabled={busy || playing !== TICKETS_NEEDED} onClick={() => void make(() => downloadTicketPdf(tables))}>{busy ? "Đang tạo…" : "Tải tất cả phiếu (PDF)"}</button>
         <button disabled={busy || playing !== TICKETS_NEEDED} onClick={() => void make(() => downloadTicketZip(tables))}>Tải từng bàn (ZIP)</button>
-        {playing !== TICKETS_NEEDED ? <p className="error">Cần đúng {TICKETS_NEEDED} bàn tính điểm, hiện có {playing}. Chưa tạo được phiếu.</p>
+        {playing !== TICKETS_NEEDED ? <p className="error">Cần đúng {TICKETS_NEEDED} bàn, hiện có {playing}. Chưa tạo được phiếu.</p>
           : <p>In khổ A5, tỉ lệ 100%. Sau khi gửi phiếu, đừng thêm, bớt hay đánh số lại bàn, vì bàn sẽ nhận phiếu khác. Đổi tên bàn thì phiếu vẫn đúng, nhưng tên đã in sẽ cũ.</p>}
         {error && <p className="error" role="status">{error}</p>}
       </div>

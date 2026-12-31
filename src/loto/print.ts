@@ -2,7 +2,7 @@
 import "@fontsource/be-vietnam-pro/800.css";
 import { bytes, mm as n, pdfWriter, save, zip } from "../host/files";
 import { column } from "./grid";
-import { assignTickets, type Holder, type Ticket } from "./tickets";
+import { MAX, assignTickets, type Holder, type Ticket } from "./tickets";
 
 const W = 148, H = 210, CELL_W = 14.7, CELL_H = 18, GAP = 3.4, LEFT = (W - CELL_W * 9) / 2, TOP = 31; // mm
 const DIGIT = 14, TALL = DIGIT * 0.84, WIDEST = 12;       // size of a number, in mm: the widest pair stays clear of the lines
@@ -37,7 +37,7 @@ const shared = () => (ready ??= (async () => {
   return {
     digits, wide,
     rule: await picture("Phiếu Lô tô · đủ 5 số một hàng ngang là thắng", TEXT, 4.3, LINE, "#222", 16),
-    foot: await picture("Mỗi bàn dùng một phiếu này cho cả phiếu giấy và điện thoại.", TEXT, 3.1, LINE, "#444", 16),
+    foot: await picture(`Số từ 1 đến ${MAX}. Mỗi bàn dùng một phiếu này cho cả phiếu giấy và điện thoại. Mẫu 2`, TEXT, 3.1, LINE, "#444", 16),
   };
 })());
 
@@ -52,7 +52,7 @@ function drawTicket(t: Ticket, wide: number[]) {
     d += `0.78 0.91 0.97 rg ${box(LEFT, top, CELL_W * 9, CELL_H * 3)} re f\n1 g\n`;
     let numbers = "";
     block.forEach((row, r) => row.forEach((x) => {
-      const left = LEFT + column(x) * CELL_W, y = top + r * CELL_H, text = String(x);
+      const left = LEFT + column(x, MAX) * CELL_W, y = top + r * CELL_H, text = String(x);
       d += `${box(left, y, CELL_W, CELL_H)} re f\n`;
       let at = left + (CELL_W - [...text].reduce((sum, c) => sum + wide[+c], 0)) / 2;
       for (const c of text) { numbers += image(`D${c}`, at, y + (CELL_H - TALL) / 2, wide[+c], TALL); at += wide[+c]; }

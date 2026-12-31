@@ -1,11 +1,12 @@
 # YEP "Sóng": masked singer guessing game, and Lô tô
 
-Two live games for 500 guests at 52 tables, run once, on one night. Reliability beats features.
+Two live games for 500 guests at 52 tables plus 2 backups, run once, on one night. Reliability beats features.
 Read `docs/SYSTEM_DESIGN.md` before any work. It is the source of truth.
 
 ## Rules
-- All game rules (clock, lock, score, streak, phase changes) live in `supabase/migrations/` (`0001_game.sql` for the song game, `0003_loto.sql` for Lô tô). Never repeat them in the client. Change the database only with a new migration, and run `npm run test:game` and `npm run test:loto` after it.
+- All game rules (clock, lock, score, streak, phase changes) live in `supabase/migrations/` (`0001_game.sql` for the song game, `0003_loto.sql` for Lô tô, `0004_no_prize_tables.sql` for tables without prizes). Never repeat them in the client. Change the database only with a new migration, and run `npm run test:game` and `npm run test:loto` after it.
 - `src/loto/tickets.json` is fixed and already sent to the tables. Never change, sort or regenerate it (`npm run test:tickets`).
+- Never commit which tables have `prize = false` (`data/no-prize.json`). They never hold a place and win Lô tô only when the host allows it. Nothing sent to phones or the big screen may mention this.
 - The app never draws a Lô tô number. The host types what the MC calls, and the database finds the winner.
 - `src/lib/vnSearch.ts` is finished and tested. Use it as it is.
 - Clients call only the `public` functions. Never expose the `game` schema and never use a secret key in this repo.

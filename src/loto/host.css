@@ -10,3 +10,4 @@
 .picks .in { opacity: 1; background: #7fd1c6; border-color: #7fd1c6; color: var(--abyss); } .picks .new { background: #ffd76a; border-color: #ffd76a; }
 .mini { display: grid; gap: 2px; width: 100%; } .mini div { display: grid; grid-template-columns: repeat(9, 1fr); gap: 2px; } .mini div:nth-child(3n):not(:last-child) { margin-bottom: 8px; }
 .mini span { display: grid; place-items: center; height: 32px; background: #fff; color: #111; font-weight: 700; } .mini .none { background: #2b5a70; } .mini .in { background: #7fd1c6; } .mini .full span.in { background: #ffd76a; }
+.loto-private { display: grid; gap: 8px; padding: 14px 16px; border: 2px dashed #ffd76a; border-radius: 14px; }

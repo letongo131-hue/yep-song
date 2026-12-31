@@ -39,7 +39,7 @@ export function LotoScreen({ loto, tables, engine, sound }: Props) {
             <p className="tables">{tables} bàn cùng chơi</p>
           </div>
         )}
-        {phase === "playing" && <Playing calls={calls} near={loto.near} still={old} />}
+        {phase === "playing" && <Playing max={loto.max} calls={calls} near={loto.near} still={old} />}
         {phase === "won" && <Won winners={now} still={old} />}
         {phase === "closed" && <Closed winners={winners} />}
       </motion.div>
@@ -47,7 +47,7 @@ export function LotoScreen({ loto, tables, engine, sound }: Props) {
   );
 }
 
-function Playing({ calls, near, still }: { calls: number[]; near: number; still: boolean }) {
+function Playing({ max, calls, near, still }: { max: number; calls: number[]; near: number; still: boolean }) {
   const last = calls.at(-1), before = calls.slice(-6, -1).reverse();
   return (
     <div className="loto-play">
@@ -59,8 +59,8 @@ function Playing({ calls, near, still }: { calls: number[]; near: number; still:
         <p className="count">Đã gọi <b className="num">{calls.length}</b> số</p>
         <p className="near">{near > 0 && <><b className="num">{near}</b> bàn đang chờ 1 số!</>}</p>
       </div>
-      <ol className="loto-board num">
-        {Array.from({ length: 90 }, (_, i) => <li key={i} className={i + 1 === last ? "in new" : calls.includes(i + 1) ? "in" : ""}><span>{i + 1}</span></li>)}
+      <ol className={max <= 60 ? "loto-board big num" : "loto-board num"} style={{ gridTemplateRows: `repeat(${Math.ceil(max / 10)}, 1fr)` }}>
+        {Array.from({ length: max }, (_, i) => <li key={i} className={i + 1 === last ? "in new" : calls.includes(i + 1) ? "in" : ""}><span>{i + 1}</span></li>)}
       </ol>
     </div>
   );

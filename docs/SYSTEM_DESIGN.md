@@ -342,15 +342,19 @@ Only the host and setup team should know the singers' names.
 
 Everything is in `supabase/migrations/0003_loto.sql` and `src/loto/`. `supabase/rollback_0003.sql` takes it out again without touching the song game.
 
-**Rules.** 52 tables, one fixed ticket each (`src/loto/tickets.json`, 9 rows of 5 numbers). The MC draws by hand and the host types each number. The number that fills a row makes that table the winner at once, whether or not anyone tapped. No number can be entered until the host chooses **Chơi tiếp** or **Kết thúc Lô tô**. A table wins at most once in a game, and tables filled by the same number win together. With the official tickets the first win is always a single table.
+**Rules.** 54 tables, one fixed ticket each (`src/loto/tickets.json`, 9 rows of 5 numbers from 1 to 50, made by `tools/make-tickets.mjs single 50 1`). The MC draws by hand and the host types each number. The number that fills a row makes that table the winner at once, whether or not anyone tapped. No number can be entered until the host chooses **Chơi tiếp** or **Kết thúc Lô tô**. A table wins at most once in a game, and tables filled by the same number win together. With all 49 prize tables playing, the first win is always a single table; with both backups off a tie happens in about 1.5% of games. In simulation the first win comes before 15 numbers in 22% of games, at 15 to 20 in 58%, later in 21%, and never after 26.
 
 **Phases:** `ready`, `playing`, `won`, `closed`. Undo removes the last number and any win it caused, from any phase after `ready`. Continue works from `won` and `closed`. Reset clears numbers and winners, keeps logins and the song game, and raises `run`, which clears the marks on phones.
 
 **Two games, one login.** `game.event.active_game` picks what every page shows. Switching is refused during `guessing` and `locked`, and changes nothing else, so either game can go first and the host can switch back. The old `get_captain_state` and `screen_state` are kept unchanged and wrapped, with `active_game`, `ended`, `loto` and `loto_next` added. Phones stay logged in after the song game and forget everything when the host ends the event (`ended`). Reopening the event frees every table, because the phones have forgotten their device ID.
 
-**Tickets and tables.** Competing tables in table order get tickets 1 to 52 (`assignTickets`). The PDFs and the database both use it. Tickets are loaded when the host switches to Lô tô and again on **Bắt đầu Lô tô**. Adding, removing or renumbering a table after the PDFs are sent changes who holds which ticket.
+**Tickets and tables.** Tables in order get tickets 1 to 54 (`assignTickets`), whether switched on or not. The PDFs and the database both use it. Tickets are loaded when the host switches to Lô tô and again on **Bắt đầu Lô tô**. Adding, removing or renumbering a table after the PDFs are sent changes who holds which ticket.
 
 **Access.** No new function is open to `anon`. Phones and screens only read.
+
+**Tables without prizes** (`0004_no_prize_tables.sql`, `game.tables.prize = false`). Which tables these are is private: it is only in the host's copy of the SQL and in `data/no-prize.json`, never in this repository. In the song game these tables answer and score, `standings` leaves them out, and their phones show points without a rank. In Lô tô a full row of theirs is told only to the host (`loto_private`), who can press **Cho thắng**; from then on it is a win like any other. Their tickets are outside the single-winner guarantee. `get_captain_state` and `get_screen_state` never say that a table has no prize.
+
+**Backup tables** 53 and 54 start switched off (`competing = false`). The host switches a table on or off in its dialog at any time.
 
 **Phone.** Marks live in `localStorage` and are the captain's own. The ticket never shows which numbers were called. A fully marked row whose number is not typed yet says "Chờ số 37 lên màn hình…".
 

@@ -98,13 +98,13 @@ function Body(p: BodyProps) {
     case "revealed":
       return showPoints ? <Result s={s} dir={dir} /> : <LookUp />;
     case "leaderboard":
-      return showRank && s.standing ? <Rank s={s} /> : <LookUp />;
+      return showRank && s.standing ? <Rank s={s} /> : showRank && s.competing && s.points != null ? <Points s={s} /> : <LookUp />;
     case "finale":
       return <LookUp><p className="weak">Đã xoá danh sách tên khỏi máy này.</p></LookUp>;
     case "finished":
       return (
         <section className="notice" role="status">
-          {s.standing ? <Rank s={s} /> : <h1>Cảm ơn cả bàn!</h1>}
+          {s.standing ? <Rank s={s} /> : s.competing && s.points != null ? <Points s={s} /> : <h1>Cảm ơn cả bàn!</h1>}
           <p className="weak">{s.loto_next ? "Đừng tắt trang này. Trò chơi tiếp theo: Lô tô!" : "Đã xoá danh sách tên khỏi máy này. Cảm ơn bạn đã chơi!"}</p>
         </section>
       );
@@ -193,6 +193,15 @@ function Result({ s, dir }: { s: CaptainState; dir: Directory | null }) {
     </Notice>
   );
 }
+
+/** For a table without a place in the ranking: its own points, nothing about a rank. */
+const Points = ({ s }: { s: CaptainState }) => (
+  <section className="notice" role="status">
+    <MyBoat no={s.table_no} />
+    <p className="score num">{points(s.points!)}</p>
+    <p className="lead">{s.phase === "finished" ? "tổng điểm" : `điểm sau ${s.round_no} vòng`}</p>
+  </section>
+);
 
 const Rank = ({ s }: { s: CaptainState }) => (
   <section className="notice" role="status">

@@ -143,6 +143,7 @@ export function Console({ s, live, fresh, demo }: { s: HostState; live: Live<Hos
         </div>
         {results && <button onClick={downloadResults}>Tải kết quả (CSV)</button>}
         {top.length > 0 && <ol className="standings num">{top.slice(0, 8).map((t) => <li key={t.table_no}><span>{t.rank}. {t.name}</span><b>{points(t.total)}</b></li>)}</ol>}
+        {top.length > 0 && s.unranked && s.unranked.length > 0 && <p className="hint">Không xếp hạng (chỉ host thấy): {s.unranked.map((t) => `${t.name} ${points(t.total)}`).join(", ")}</p>}
       </section>
 
       <section className="side">
@@ -204,6 +205,7 @@ export function TableDialog({ s, no, onClose, refresh, children }: { s: HostStat
       if (r.repeat) setNote("Bàn này đã chốt trước đó, nên giữ đáp án cũ."); else onClose();
     } catch (e) { setNote(explain(e)); }
   };
+  const turn = async () => { try { await api.setTableOn(no, !t.competing); await refresh(); } catch (e) { setNote(explain(e)); } };
   const chosen = people.find((p) => p.id === who);
   return (
     <Dialog title={t.name} onClose={onClose}>
@@ -219,6 +221,7 @@ export function TableDialog({ s, no, onClose, refresh, children }: { s: HostStat
         {t.joined && (sure
           ? <div className="row"><span>Máy hiện tại sẽ bị đăng xuất.</span><button className="danger" onClick={() => void release()}>Cho đổi máy</button></div>
           : <button onClick={() => setSure(true)}>Đổi máy đại diện</button>)}
+        {s.unranked && <div className="row"><span>{t.competing ? "Bàn đang chơi." : "Bàn đang tắt: không cần đăng nhập, không trả lời và không thắng được."}</span><button onClick={() => void turn()}>{t.competing ? "Tắt bàn này" : "Bật bàn này"}</button></div>}
         {note && <p className="error" role="alert">{note}</p>}
       </div>
       <div className="row end"><button onClick={onClose}>Đóng</button></div>

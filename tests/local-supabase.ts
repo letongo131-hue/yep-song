@@ -4,7 +4,7 @@
 import http from "node:http";
 import type { Socket } from "node:net";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import pg from "pg";
 import { fakeEmployees, HINTS, MASCOTS } from "../src/host/demo-data.ts";
 
@@ -37,7 +37,9 @@ async function call(role: "anon" | "authenticated", fn: string, args: Record<str
 
 if (process.env.EMPTY !== "1") {
   await call("authenticated", "host_import_employees", { p_rows: fakeEmployees(500) });
-  await call("authenticated", "host_save_tables", { p_rows: Array.from({ length: 52 }, (_, i) => ({ table_no: i + 1, name: `Bàn ${i + 1}` })) });
+  await call("authenticated", "host_save_tables", { p_rows: Array.from({ length: 54 }, (_, i) => ({ table_no: i + 1, name: `Bàn ${i + 1}`, competing: i < 52 })) });
+  const quiet = existsSync("data/no-prize.json") ? JSON.parse(readFileSync("data/no-prize.json", "utf8")) : [6, 7, 8, 9, 10];
+  await pool.query("update game.tables set prize = false where table_no = any ($1)", [quiet]);
   const list = await call("authenticated", "host_get_directory", {});
   for (let r = 1; r <= 5; r++)
     await call("authenticated", "host_save_round", { p_round: r, p_mascot: MASCOTS[r - 1], p_mascot_url: null, p_singer: list[r * 37].id, p_photo_url: null, p_hint1: HINTS[r - 1][0], p_hint2: HINTS[r - 1][1] });

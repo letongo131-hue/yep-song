@@ -32,6 +32,6 @@
 
 .board { position: absolute; inset: 0; z-index: 6; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); background: #0a47ad; }
 .board-head { display: flex; align-items: center; justify-content: space-between; font-size: 18px; font-weight: 600; }
-.board ol { list-style: none; display: grid; grid-template: repeat(10, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); gap: 4px; }
+.board ol { list-style: none; display: grid; gap: 4px; }
 .board li { display: grid; place-items: center; border-radius: 8px; background: #0d3f9f; color: #a9ccff; font-weight: 700; font-size: 17px; }
 .board li.in { background: #fff; color: #0a2f7c; } .board li.new { background: #ffc94f; color: #3a2200; }

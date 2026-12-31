@@ -7,7 +7,7 @@ import { CopyLink, TableDialog, Tables } from "../host/Console";
 import { Confirm, site, type Ask } from "../host/ui";
 import { explainLoto, loto as db, type LotoTable } from "./api";
 import { grid } from "./grid";
-import { ticketRows } from "./tickets";
+import { MAX, ticketRows } from "./tickets";
 import "./host.css";
 
 /** Both games keep their own data, so switching never deletes anything. Hidden until migration 0003 has run. */
@@ -54,8 +54,8 @@ export function GameSwitch({ s, refresh }: { s: HostState; refresh: () => Promis
 /** Puts the official tickets in the database. A game already running keeps the ones it has. */
 async function loadTickets(s: HostState): Promise<string | null> {
   const rows = ticketRows(s.tables);
-  if (!rows) return "NEEDS_52_TABLES";
-  const r = await db.load(rows);
+  if (!rows) return "NEEDS_54_TABLES";
+  const r = await db.load(rows, MAX);
   return r.ok || r.error === "NOT_ALLOWED" ? null : r.error;
 }
 
@@ -65,6 +65,7 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
   const [busy, setBusy] = useState(false), [note, setNote] = useState(""), [typed, setTyped] = useState("");
   const [ask, setAsk] = useState<Ask | null>(null), [open, setOpen] = useState<number | null>(null);
   const [tickets, setTickets] = useState<LotoTable[]>([]);
+  const [skipped, setSkipped] = useState<string[]>([]);
   const box = useRef<HTMLInputElement>(null);
   const now = winners.filter((w) => w.seq === calls.length);
 
@@ -85,7 +86,7 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
   };
   const call = (n: number) => {
     setTyped("");
-    if (!Number.isInteger(n) || n < 1 || n > 90) { setNote("Số phải từ 1 đến 90."); return; }
+    if (!Number.isInteger(n) || n < 1 || n > l.max) { setNote(`Số phải từ 1 đến ${l.max}.`); return; }
     if (calls.includes(n)) { setNote(`Số ${n} đã gọi rồi.`); return; }
     void run(() => db.call(n, version));
   };
@@ -106,10 +107,13 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
   };
 
   // One number away, nearest first. For the host only.
-  const near = useMemo(() => tickets.filter((t) => !winners.some((w) => w.table_no === t.table_no))
+  const off = new Set(s.tables.filter((t) => !t.competing).map((t) => t.table_no)), quiet = new Set((s.unranked ?? []).map((t) => t.table_no));
+  const near = useMemo(() => tickets.filter((t) => !off.has(t.table_no) && !quiet.has(t.table_no) && !winners.some((w) => w.table_no === t.table_no))
     .map((t) => ({ no: t.table_no, wants: [...new Set(t.rows.filter((_, i) => t.have[i] === 4).flat().filter((n) => !calls.includes(n)))] }))
-    .filter((t) => t.wants.length > 0), [tickets, winners, calls]);
+    .filter((t) => t.wants.length > 0), [tickets, winners, calls, s.tables]);
   const joined = s.tables.filter((t) => t.competing && t.joined).length, playing = s.tables.filter((t) => t.competing).length;
+  const key = (w: { table_no: number; row_no: number }) => `${l.run}-${w.table_no}-${w.row_no}`;
+  const asking = phase === "playing" || phase === "won" ? (s.loto_private ?? []).filter((w) => !skipped.includes(key(w))) : [];
   const ticket = tickets.find((t) => t.table_no === open);
 
   return (
@@ -131,6 +135,16 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
             {phase === "won" && now.length > 1 && <p><b>{now.length} bàn đồng giải.</b></p>}
           </div>
         )}
+        {asking.map((w) => (
+          <div key={w.table_no} className="loto-private" role="alert">
+            <p><b>{w.name} đã đủ hàng {w.row_no}</b> ở số {calls[w.seq - 1]}: {w.numbers.join(" · ")}</p>
+            <p>Bàn không nhận giải. Chỉ host thấy dòng này, màn hình lớn không hiện gì. Cứ nhập số tiếp nếu không cho thắng.</p>
+            <div className="row"><button disabled={busy} onClick={() => setAsk({
+              title: `Cho ${w.name} thắng?`, yes: "Cho thắng", run: () => run(() => db.allow(w.table_no, version)),
+              body: <p>Màn hình lớn sẽ hiện KINH! và tên {w.name} ngay{phase === "won" ? ", cùng với bàn đang thắng" : ""}.</p> })}>Cho thắng</button>
+              <button onClick={() => setSkipped([...skipped, key(w)])}>Bỏ qua</button></div>
+          </div>
+        ))}
         {phase === "won" && <button className="next main" disabled={busy} onClick={() => void run(() => db.next(version))}>Chơi tiếp</button>}
         {phase === "won" && <button className="next" disabled={busy} onClick={close}>Kết thúc Lô tô</button>}
         {phase === "closed" && <button disabled={busy} onClick={() => void run(() => db.next(version))}>Chơi tiếp ván này</button>}
@@ -151,7 +165,7 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
           </div>
         )}
         <ol className="picks num" aria-label="Bảng số">
-          {Array.from({ length: 90 }, (_, i) => i + 1).map((n) => <li key={n}><button className={calls.includes(n) ? (n === calls.at(-1) ? "in new" : "in") : ""} disabled={busy || phase !== "playing" || calls.includes(n)} onClick={() => call(n)}>{n}</button></li>)}
+          {Array.from({ length: l.max }, (_, i) => i + 1).map((n) => <li key={n}><button className={calls.includes(n) ? (n === calls.at(-1) ? "in new" : "in") : ""} disabled={busy || phase !== "playing" || calls.includes(n)} onClick={() => call(n)}>{n}</button></li>)}
         </ol>
         {phase !== "ready" && <div className="menu">
           {phase === "playing" && <button disabled={busy} onClick={close}>Kết thúc Lô tô</button>}
@@ -170,7 +184,7 @@ export function LotoConsole({ s, live, fresh }: { s: HostState; live: Live<HostS
       {ask && <Confirm ask={ask} onClose={() => setAsk(null)} />}
       {open !== null && (
         <TableDialog s={s} no={open} onClose={() => setOpen(null)} refresh={live.refresh}>
-          {ticket && <div className="mini num" aria-label="Phiếu của bàn">{ticket.rows.map((row, r) => <div key={r} className={ticket.have[r] === 5 ? "full" : ""}>{grid(row).map((n, c) => <span key={c} className={n === null ? "none" : calls.includes(n) ? "in" : ""}>{n}</span>)}</div>)}</div>}
+          {ticket && <div className="mini num" aria-label="Phiếu của bàn">{ticket.rows.map((row, r) => <div key={r} className={ticket.have[r] === 5 ? "full" : ""}>{grid(row, l.max).map((n, c) => <span key={c} className={n === null ? "none" : calls.includes(n) ? "in" : ""}>{n}</span>)}</div>)}</div>}
         </TableDialog>
       )}
     </div>
