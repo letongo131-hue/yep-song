@@ -4,7 +4,7 @@ on:
   push:
     branches: [load-official]
 permissions:
-  contents: read
+  contents: write # only to hand out the public key on a temporary branch
 concurrency:
   group: load-official
 jobs:
@@ -22,11 +22,15 @@ jobs:
         env:
           LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}
           LOAD_PASSWORD: ${{ secrets.LOAD_PASSWORD }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: public-key
-          path: public.json
-          retention-days: 1
+      - run: |
+          git config user.name load-official
+          git config user.email load-official@users.noreply.github.com
+          git checkout -q --orphan load-official-key
+          git rm -rq --cached .
+          git add -f public.json
+          git commit -qm "Public key for a one-time load"
+          git push -qf origin load-official-key
+          git checkout -qf load-official
       - run: npx tsx tools/load-official.ts
         env:
           LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}
