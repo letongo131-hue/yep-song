@@ -31,6 +31,23 @@ jobs:
       - run: npm ci
       - run: npm run test:search
       - run: npm run build
+      # The copy for rehearsing Lô tô, at /thu/. If it cannot be built, the live site still goes out as usual.
+      - name: Fetch the rehearsal copy
+        id: thu
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: loto
+          path: thu-src
+      - name: Build the rehearsal copy
+        if: steps.thu.outcome == 'success'
+        continue-on-error: true
+        run: |
+          cd thu-src
+          npm ci
+          npm run test:tickets
+          npm run build
+          cp -r dist ../dist/thu
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
