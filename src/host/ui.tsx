@@ -46,4 +46,6 @@ export function useHash() {
   return h;
 }
 /** Folder the app is served from, for example https://name.github.io/yep-song/ */
+/** The copy for rehearsing, served from /thu/. Its QR codes must never be printed. */
+export const rehearsal = () => /\/thu\/[^/]*$/.test(location.pathname);
 export const site = () => new URL("./", location.href.split("#")[0]).href;

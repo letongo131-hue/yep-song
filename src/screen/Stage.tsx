@@ -12,6 +12,7 @@ import { Guessing } from "./Guessing";
 import { Reveal } from "./Reveal";
 import { WaveRace } from "./WaveRace";
 import { Finale } from "./Finale";
+import { LotoScreen } from "../loto/Screen";
 import { warmArt } from "./Boat";
 
 type Props = { view: ScreenView | null; now: () => number; fresh: boolean; online: boolean; sound?: boolean };
@@ -19,6 +20,7 @@ type Props = { view: ScreenView | null; now: () => number; fresh: boolean; onlin
 function water(v: ScreenView | null): WaterSettings {
   const base = { form: v ? formOf(v.round_no) : CALM, clarity: 0.15, part: 0, night: 0, figure: 0, still: false };
   if (!v) return base;
+  if (v.active_game === "loto") return { ...base, form: CALM, clarity: 0.35 };
   const clarity = v.hint2 ? 0.55 : v.hint1 ? 0.35 : 0.15;
   switch (v.phase) {
     case "guessing": return { ...base, clarity, figure: 1 };
@@ -37,14 +39,16 @@ export function Stage({ view, now, fresh, online, sound = false }: Props) {
   useEffect(warmArt, []);
   const phase = view?.phase ?? "waiting";
   // The figure and the timer stay in place from guessing to locked.
-  const scene = phase === "locked" ? "guessing" : phase === "finished" ? "finale" : phase;
+  const loto = view?.active_game === "loto" ? view.loto : null;
+  const scene = loto ? "loto" : phase === "locked" ? "guessing" : phase === "finished" ? "finale" : phase;
   return (
     <div className="stage" ref={box}>
       <UnitProvider value={u}>
         <Water settings={water(view)} mascot={view?.mascot_image_url ?? null} engine={engine} />
         <AnimatePresence mode="popLayout">
-          <motion.div className="frame" key={`${scene}-${view?.round_no ?? 0}`}
+          <motion.div className="frame" key={loto ? "loto" : `${scene}-${view?.round_no ?? 0}`}
             initial={{ opacity: fresh ? 1 : 0 }} animate={{ opacity: 1, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
+            {view && loto && <LotoScreen loto={loto} tables={view.tables_total} engine={engine} sound={sound} />}
             {view && scene === "lobby" && <Attendance view={view} engine={engine} />}
             {scene === "waiting" && <Waiting />}
             {view && scene === "performing" && <Performing view={view} />}
@@ -80,7 +84,7 @@ function useCues(view: ScreenView | null, now: () => number, fresh: boolean, sou
   const clock = view ? guessClock(view, t) : null;
   const second = clock?.stage === "open" && clock.left <= 10_000 ? Math.ceil(clock.left / 1000) : 0;
   useEffect(() => { if (sound && second > 0) play("tick", 0.7); }, [second, sound]);
-  const phase = view?.phase;
+  const phase = view?.active_game === "loto" ? undefined : view?.phase;
   useEffect(() => {
     if (!sound || fresh) return;
     if (phase === "locked") play("lock");

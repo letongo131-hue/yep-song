@@ -8,8 +8,19 @@ export type Submitted = { ok: true; repeat: boolean; employee_id: string; elapse
 
 export type Clocked = { server_now: string; version: number; phase: Phase; round_no: number; starts_at: string | null; ends_at: string | null };
 
+export type Game = "song" | "loto";
+export type LotoWinner = { table_no: number; name: string; row_no: number; numbers: number[]; seq: number };
+export type LotoView = {
+  phase: "ready" | "playing" | "won" | "closed"; run: number; version: number;
+  calls: number[];            // in the order they were called
+  winners: LotoWinner[];      // seq is the call that filled the row
+};
+/** Missing until migration 0003 has run, so the pages work before and after it. */
+type Event<L> = { active_game?: Game; ended?: boolean; loto?: L | null };
+
 export type RoundResult = { correct: boolean; base: number; speed: number; streak: number; bonus: number; points: number };
-export type CaptainState = Clocked & {
+export type CaptainState = Clocked & Event<LotoView & { rows: number[][] }> & {
+  loto_next?: boolean;
   ok: true; channel: string | null; table_no: number; table_name: string; competing: boolean;
   mascot_name: string | null; hint1: string | null; hint2: string | null;
   answer: { employee_id: string; elapsed_ms: number } | null;
@@ -23,7 +34,7 @@ export type Standing = {
   table_no: number; name: string; rank: number; total: number; prev_rank: number; prev_total: number;
   base: number | null; speed: number | null; bonus: number | null; streak: number | null;
 };
-export type ScreenView = Clocked & {
+export type ScreenView = Clocked & Event<LotoView & { near: number }> & {
   mascot_name: string | null; mascot_image_url: string | null; hint1: string | null; hint2: string | null;
   tables_total: number; attendance: Lantern[] | null; joined_count: number;
   submitted: { table_no: number; name: string }[];

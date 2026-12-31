@@ -95,7 +95,7 @@ const server = http.createServer(async (req, res) => {
       const fn = path.slice(13);
       const signedIn = (req.headers.authorization ?? "").endsWith(".local");
       const out = await call(signedIn ? "authenticated" : "anon", fn, raw ? JSON.parse(raw) : {});
-      if (fn === "host_action" || fn === "host_reset") await flushPokes();
+      if (/^host_(action|reset|set_game|end_event|loto)/.test(fn)) await flushPokes();
       return out === "" ? send(204) : send(200, out);
     }
     if (path === "/auth/v1/token") {

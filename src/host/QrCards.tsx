@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { HostTable } from "../lib/types";
 import { downloadPdf, downloadZip } from "./qr-files";
-import { site } from "./ui";
+import { rehearsal, site } from "./ui";
 import { TICKETS_NEEDED } from "../loto/tickets";
 import { downloadTicketPdf, downloadTicketZip } from "../loto/print";
 
@@ -18,7 +18,7 @@ export function QrCards({ tables }: { tables: HostTable[] }) {
       .then((all) => { if (alive) setCodes(Object.fromEntries(all)); });
     return () => { alive = false; };
   }, [key]);
-  const temporary = !location.protocol.startsWith("https") || /^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname);
+  const temporary = rehearsal() || !location.protocol.startsWith("https") || /^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname);
   const playing = tables.filter((t) => t.competing).length;
   const sheets = Array.from({ length: Math.ceil(tables.length / 4) }, (_, i) => tables.slice(i * 4, i * 4 + 4));
   return (
@@ -28,7 +28,7 @@ export function QrCards({ tables }: { tables: HostTable[] }) {
         <button className="main" disabled={busy || tables.length === 0} onClick={() => void make(() => downloadPdf(tables))}>{busy ? "Đang tạo…" : "Tải PDF mã 4 × 4 cm"}</button>
         <button disabled={tables.length === 0} onClick={() => downloadZip(tables)}>Tải từng mã (SVG)</button>
         <button disabled={tables.length === 0} onClick={() => window.print()}>In thẻ A6</button>
-        {temporary ? <p className="error">Đây là địa chỉ thử ({location.host}). Chỉ in thẻ từ địa chỉ web chính thức, vì địa chỉ nằm trong mã.</p>
+        {temporary ? <p className="error">Đây là địa chỉ thử ({site()}). Chỉ in thẻ từ địa chỉ web chính thức, vì địa chỉ nằm trong mã.</p>
           : <p>Mã sẽ mở {site()}. In khổ A4, tỉ lệ 100%. Chừa viền trắng ít nhất 4 mm quanh mỗi mã.</p>}
         <h2>Phiếu Lô tô (A5)</h2>
         <button className="main" disabled={busy || playing !== TICKETS_NEEDED} onClick={() => void make(() => downloadTicketPdf(tables))}>{busy ? "Đang tạo…" : "Tải tất cả phiếu (PDF)"}</button>

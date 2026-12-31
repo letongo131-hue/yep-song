@@ -8,18 +8,24 @@ import { MyBoat, Notice, Shell } from "./look";
 import { useDirectory, type Directory } from "./directory";
 import { Search } from "./Search";
 import { useSubmit } from "./submit";
+import { LotoPhone } from "../loto/Phone";
+import { clearMarks } from "../loto/marks";
 
 const interval = (s: CaptainState | null, live: boolean) =>
-  s?.phase === "finished" ? 60_000
+  s?.ended || (s?.phase === "finished" && s.ended === undefined) ? 60_000
+    : s?.active_game === "loto" ? (live ? 4000 : 1500)
     : s?.phase === "performing" ? 2000 // a phone that misses the poke still opens inside the 3-second countdown
     : live ? 4000 : s?.phase === "guessing" ? 1000 : 5000;
+
+/** The whole evening is over. After the song game alone, the phone stays logged in for Lô tô. */
+const over = (s: CaptainState) => s.ended ?? s.phase === "finished";
 
 export function Captain({ token, device, onLost }: { token: string; device: string; onLost: () => void }) {
   const [snap, live] = useLive(() => new Live<CaptainState>({
     fetch: (signal) => getState(token, device, signal),
     clock: (s) => s,
     interval,
-    realtime: { client, lock: "yep-song-captain", channel: (s) => (s.phase === "finished" ? null : s.channel) },
+    realtime: { client, lock: "yep-song-captain", channel: (s) => (over(s) ? null : s.channel) },
   }));
   const s = snap.state;
   const { dir, reload } = useDirectory(token, device, s?.phase);
@@ -37,13 +43,18 @@ export function Captain({ token, device, onLost }: { token: string; device: stri
 
   useEffect(() => { if (snap.error === "NOT_CAPTAIN") onLost(); }, [snap.error, onLost]);
   useEffect(() => { setPicked(null); setWarning(null); }, [s?.round_no, s?.phase, s?.starts_at]);
+  const done = s !== null && over(s);
   useEffect(() => {
-    if (s?.phase !== "finished") return;
+    if (!done) return;
     session.clear();
+    clearMarks();
     history.replaceState(null, "", location.pathname);
-  }, [s?.phase]);
+  }, [done]);
 
   if (!s) return <Shell><Notice title={snap.online ? "Đang vào…" : "Mạng đang yếu"}>{!snap.online && <p>Trang sẽ tự thử lại. Bạn có thể đổi sang 4G/5G.</p>}</Notice></Shell>;
+
+  if (s.ended) return <Shell table={s.table_name}><Notice title="Cảm ơn cả bàn!" script><p className="lead">Chúc cả bàn năm mới thật vui!</p></Notice></Shell>;
+  if (s.active_game === "loto" && s.loto) return <LotoPhone table={s.table_no} name={s.table_name} loto={s.loto} online={snap.online} />;
 
   const guessing = s.phase === "guessing" && !s.answer;
   return (
@@ -94,7 +105,7 @@ function Body(p: BodyProps) {
       return (
         <section className="notice" role="status">
           {s.standing ? <Rank s={s} /> : <h1>Cảm ơn cả bàn!</h1>}
-          <p className="weak">Đã xoá danh sách tên khỏi máy này. Cảm ơn bạn đã chơi!</p>
+          <p className="weak">{s.loto_next ? "Đừng tắt trang này. Trò chơi tiếp theo: Lô tô!" : "Đã xoá danh sách tên khỏi máy này. Cảm ơn bạn đã chơi!"}</p>
         </section>
       );
   }

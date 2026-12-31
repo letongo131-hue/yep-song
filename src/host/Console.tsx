@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { guessClock, useServerNow, type Live } from "../lib/live";
 import { clockText, points } from "../lib/format";
 import type { HostState, HostTable, Phase } from "../lib/types";
@@ -157,7 +157,7 @@ export function Console({ s, live, fresh, demo }: { s: HostState; live: Live<Hos
   );
 }
 
-function CopyLink({ link }: { link: string }) {
+export function CopyLink({ link }: { link: string }) {
   const [done, setDone] = useState(false);
   const copy = async () => { try { await navigator.clipboard.writeText(link); setDone(true); setTimeout(() => setDone(false), 2000); } catch { /* the field can still be copied by hand */ } };
   return (
@@ -168,8 +168,8 @@ function CopyLink({ link }: { link: string }) {
   );
 }
 
-function Tables({ s, onOpen }: { s: HostState; onOpen: (n: number) => void }) {
-  const guessing = s.screen.phase === "guessing" || s.screen.phase === "locked";
+export function Tables({ s, onOpen }: { s: HostState; onOpen: (n: number) => void }) {
+  const guessing = s.screen.active_game !== "loto" && (s.screen.phase === "guessing" || s.screen.phase === "locked");
   const weight = (t: HostTable) => (!t.competing ? 3 : !t.joined ? 0 : !t.online ? 1 : 2);
   const before = s.screen.phase === "waiting" || s.screen.phase === "lobby";
   const list = before ? [...s.tables].sort((a, b) => weight(a) - weight(b) || a.table_no - b.table_no) : s.tables;
@@ -188,11 +188,11 @@ function Tables({ s, onOpen }: { s: HostState; onOpen: (n: number) => void }) {
   );
 }
 
-function TableDialog({ s, no, onClose, refresh }: { s: HostState; no: number; onClose: () => void; refresh: () => Promise<void> }) {
+export function TableDialog({ s, no, onClose, refresh, children }: { s: HostState; no: number; onClose: () => void; refresh: () => Promise<void>; children?: ReactNode }) {
   const t = s.tables.find((x) => x.table_no === no);
   const [people, setPeople] = useState<Employee[]>([]);
   const [who, setWho] = useState(""), [note, setNote] = useState(""), [sure, setSure] = useState(false);
-  const paper = s.screen.phase === "guessing" && Boolean(t?.competing) && !t?.answered;
+  const paper = s.screen.active_game !== "loto" && s.screen.phase === "guessing" && Boolean(t?.competing) && !t?.answered;
   useEffect(() => { if (paper) api.employees().then(setPeople).catch((e) => setNote(explain(e))); }, [paper]);
   if (!t) return null;
   const release = async () => { try { await api.release(no); await refresh(); onClose(); } catch (e) { setNote(explain(e)); } };
@@ -215,6 +215,7 @@ function TableDialog({ s, no, onClose, refresh }: { s: HostState; no: number; on
             {chosen && <button className="main" onClick={() => void send()}>Chốt {chosen.name} ({chosen.dept})</button>}
           </div>
         )}
+        {children}
         {t.joined && (sure
           ? <div className="row"><span>Máy hiện tại sẽ bị đăng xuất.</span><button className="danger" onClick={() => void release()}>Cho đổi máy</button></div>
           : <button onClick={() => setSure(true)}>Đổi máy đại diện</button>)}

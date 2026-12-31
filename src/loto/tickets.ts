@@ -5,8 +5,6 @@ export const TICKETS_NEEDED = 52;
 export type Ticket = { ticket: number; blocks: number[][][] };
 export type TicketRow = { row_no: number; numbers: number[] };
 export const TICKETS: Ticket[] = data.tickets;
-/** 1-9, 10-19 ... 80-90 */
-export const column = (n: number) => (n === 90 ? 8 : Math.floor(n / 10));
 
 export type Holder = { table_no: number; name: string; competing: boolean };
 /** Who holds which ticket: competing tables in table order get tickets 1, 2, 3 ... Null unless there are exactly 52.

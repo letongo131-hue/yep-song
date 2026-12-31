@@ -1,7 +1,8 @@
 // Lô tô tickets to print: one A5 page for each table. They hold numbers and a table name only, never a QR code or its link.
 import "@fontsource/be-vietnam-pro/800.css";
 import { bytes, mm as n, pdfWriter, save, zip } from "../host/files";
-import { assignTickets, column, type Holder, type Ticket } from "./tickets";
+import { column } from "./grid";
+import { assignTickets, type Holder, type Ticket } from "./tickets";
 
 const W = 148, H = 210, CELL_W = 14.7, CELL_H = 18, GAP = 3.4, LEFT = (W - CELL_W * 9) / 2, TOP = 31; // mm
 const DIGIT = 14, TALL = DIGIT * 0.84, WIDEST = 12;       // size of a number, in mm: the widest pair stays clear of the lines
