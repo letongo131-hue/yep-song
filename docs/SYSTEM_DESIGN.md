@@ -246,25 +246,27 @@ Make a device ID with `crypto.randomUUID()`, and keep it with the token in `loca
 - Shows the big screen link with a copy button.
 - **Demo:** while there is no employee list, Setup offers 300 made-up people, five sample rounds and 50 tables in one click. The console then shows each answer, and the computer answers for tables where nobody has logged in. Demo people carry "(demo)" in their department. None of this is available with a real list.
 - Setup: CSV import (UTF-8, columns `name,dept`, with a preview). `DUPLICATE_PERSON` lists people with the same name and department, so the team can write something like "Kế toán HN" and "Kế toán HCM", 50 tables, 5 rounds, checklist.
-- `/host.html#/qr`: 50 A6 cards, four per A4, with a large table number and "Chờ hiệu lệnh MC rồi quét". Print only from the final web address, because the address is inside the code.
+- `/host.html#/qr`: downloads for printing, one code per table: a PDF of A4 sheets with 20 codes of exactly 4 × 4 cm, each with its table name, and a ZIP with one 4 × 4 cm SVG per table. It can also print 50 A6 cards, four per A4, with a large table number and "Chờ hiệu lệnh MC rồi quét". Print only from the final web address, because the address is inside the code.
 
 ## 7. Visual direction
+
+**Mood:** bright, sunny and positive. The water is always clear and sunlit, never dark or deep. White letters carry a navy outline so they stay readable on it.
 
 **Idea:** water changes form and still keeps moving. Each round uses the same water shader with different settings, so there is one scene to perfect.
 
 | Round | Form | Mood colours |
 |---|---|---|
-| 1 | Mưa (rain) | slate blue, silver |
-| 2 | Sông (river) | jade, silt gold |
-| 3 | Băng (ice) | pale cyan, white |
-| 4 | Sương (mist) | violet grey, rose |
-| 5 | Biển (ocean) | deep navy, lantern orange |
+| 1 | Mưa (rain) | clear sky blue, white |
+| 2 | Sông (river) | bright jade, sun gold |
+| 3 | Băng (ice) | light cyan, white |
+| 4 | Sương (mist) | lilac, rose |
+| 5 | Biển (ocean) | sunny azure, warm gold |
 
-**Base tokens:** abyss `#04141F`, deep `#0A2E42`, current `#13708A`, foam `#E9FBF8`, lantern `#FF9F45` (actions and points only), coral `#FF5D5D` (last 10 seconds only).
+**Host console tokens** (the audience screen and phones use the brighter colours in their own style sheets)**:** abyss `#04141F`, deep `#0A2E42`, current `#13708A`, foam `#E9FBF8`, lantern `#FF9F45` (actions and points only), coral `#FF5D5D` (last 10 seconds only).
 
 **Type:** Phudu for display and Be Vietnam Pro for text. Both have Vietnamese accents. Host the files in the app with Fontsource. Use fixed-width digits for scores and the clock. Leave enough line height for stacked accents such as "Ễ".
 
-**Captain phone:** follows the party invitation instead of the tokens above: midnight blue, its silk ribbons at the edges, ribbon-silk numerals (Playfair Display), brush script for short cheers (Dancing Script) and warm gold for actions and points.
+**Captain phone:** follows the party invitation instead of the tokens above: a sunny sea blue, its silk ribbons at the edges, ribbon-silk numerals (Playfair Display), brush script for short cheers (Dancing Script) and warm gold for actions and points.
 
 **Avoid:** purple-to-blue gradients, glass cards everywhere, emoji as icons, and stock wave dividers.
 

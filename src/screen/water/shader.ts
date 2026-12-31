@@ -83,7 +83,7 @@ void main() {
 
   float lift = smoothstep(0.25, 0.85, h);
   vec3 col = mix(uDeep, uMid, lift * 0.75 + 0.12 * (screen.y + 0.5));
-  col += uLight * light * (0.10 + 0.10 * lift) * (1.0 - 0.7 * uForm.w);
+  col += uLight * light * (0.16 + 0.16 * lift) * (1.0 - 0.7 * uForm.w);
 
   // The singer below the surface
   if (uFigure > 0.001) {
@@ -92,7 +92,7 @@ void main() {
     float body = (m.x > 0.0 && m.x < 1.0 && m.y < 1.0) ? textureLod(uMask, vec2(m.x, max(m.y, 0.02)), lod).r : 0.0;
     float halo = exp(-dot(screen * vec2(1.5, 1.15), screen * vec2(1.5, 1.15)) * 5.0);
     col += mix(uMid, uLight, 0.45) * halo * (0.22 + 0.55 * uClarity) * uFigure;
-    col = mix(col, uDeep * 0.16, body * uFigure * mix(0.52, 0.97, smoothstep(0.1, 0.6, uClarity)));
+    col = mix(col, mix(vec3(0.03, 0.15, 0.40), uDeep * uDeep, 0.35), body * uFigure * mix(0.52, 0.97, smoothstep(0.1, 0.6, uClarity)));
   }
 
   vec3 n = normalize(vec3(-slope, 0.55));
@@ -121,16 +121,19 @@ void main() {
     col += uLight * crest * (0.35 + 0.65 * fbm(screen * 14.0 + uTime));
   }
 
-  col *= mix(1.0, 0.42, uNight);
+  col *= mix(1.0, 0.86, uNight);
 
   if (edge < 0.2) {
     float inside = smoothstep(0.012, -0.012, edge);
-    vec3 bed = mix(vec3(0.006, 0.045, 0.068), uDeep * 0.75, exp(-dot(screen, screen) * 3.0));
-    bed += uMid * 0.28 * exp(-abs(screen.x) * 3.2) * smoothstep(-0.7, 0.7, screen.y);
+    float grain = fbm(vec2(screen.x * 3.0, screen.y * 9.0) + noise(screen * 4.0));   // warm sand in full sun
+    vec3 bed = mix(vec3(0.90, 0.68, 0.38), vec3(1.0, 0.93, 0.74), smoothstep(0.25, 0.75, grain));
+    bed += vec3(0.07) * sin((screen.y + 0.03 * sin(screen.x * 7.0) + 0.05 * noise(screen * 5.0)) * 62.0);   // ripple marks
+    bed += vec3(0.10, 0.09, 0.05) * exp(-dot(screen, screen) * 4.0);
+    bed = mix(bed, uMid, 0.35 * smoothstep(-0.10, 0.0, edge));
     col = mix(col, bed, inside);
     float foam = exp(-abs(edge) * 34.0) * (0.08 + 0.9 * fbm(vec2(edge * 20.0, screen.y * 12.0 - uTime * 1.6)));
     col += uLight * foam * smoothstep(0.0, 0.15, uPart) * 0.9;
   }
-  col *= 1.0 - 0.22 * dot(screen, screen);
+  col *= 1.0 - 0.07 * dot(screen, screen);
   outColor = vec4(pow(max(col, 0.0), vec3(0.92)), 1.0);
 }`;

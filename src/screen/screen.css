@@ -1,7 +1,11 @@
 /* --u is 1% of the picture's height. Everything sits in a centred 16:9 frame; the water runs to the edges. */
-.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--abyss); color: var(--foam); container-type: size; line-height: 1.3; }
+.stage { position: relative; width: 100%; height: 100%; overflow: hidden; background: #1f9fe4; color: #fff; container-type: size; line-height: 1.3; --ink: #0a2f7c; --sun: #ffd76a; }
 .stage > * { --u: min(1cqh, 0.5625cqw); }
 .stage .water { position: absolute; inset: 0; }
+/* The water is bright, so white letters carry a navy outline. It is drawn behind the letters and keeps them full weight. */
+.stage .frame { -webkit-text-stroke: 0.15em var(--ink); paint-order: stroke fill; stroke-linejoin: round; text-shadow: 0 0.05em 0.22em rgb(6 40 110 / 0.45); }
+.stage .dept, .stage .answered, .stage .climber { -webkit-text-stroke-width: 0.11em; }
+.stage .hull, .stage .foot li, .stage .attendance li { -webkit-text-stroke: 0; text-shadow: none; }
 .stage .frame { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 177.78); height: calc(var(--u) * 100); margin: calc(var(--u) * -50) 0 0 calc(var(--u) * -88.89); font: 600 calc(var(--u) * 5)/1.3 var(--text); }
 .stage h1, .stage h2, .stage p, .stage ol { margin: 0; padding: 0; }
 .stage h1, .stage h2, .stage b { font-family: var(--display); font-weight: 800; }
@@ -17,12 +21,12 @@
 .stage .attendance h1 { font: 600 calc(var(--u) * 7.5)/1.3 var(--display); }
 .stage .attendance h1 b { font-size: calc(var(--u) * 10.5); }
 .stage .attendance ol { list-style: none; flex: 1; min-height: 0; display: grid; gap: calc(var(--u) * 1.5); margin: calc(var(--u) * 1.5) 0; }
-.stage .attendance li { position: relative; display: grid; place-items: center; border-radius: 42% / 46%; font: 800 calc(var(--u) * 8)/1 var(--display); background: #0a2636; color: #7fa3ae; }
-.stage .attendance li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 62%, #ffd9a8, #ff9f45 72%); opacity: 0; transform: scale(0.72); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
+.stage .attendance li { position: relative; display: grid; place-items: center; border-radius: 42% / 46%; font: 800 calc(var(--u) * 8)/1 var(--display); background: #1668c0; color: #cfe8ff; }
+.stage .attendance li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 50% 62%, #fff0bd, #ffb52e 74%); opacity: 0; transform: scale(0.72); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
 .stage .attendance li span { position: relative; }
 .stage .attendance .lit { color: #2a1300; }
 .stage .attendance .lit::before { opacity: 1; transform: none; }
-.stage .attendance .dim { color: #ffe3c4; outline: calc(var(--u) * 0.6) dashed #b98a5c; outline-offset: calc(var(--u) * -0.6); }
+.stage .attendance .dim { color: #fff; outline: calc(var(--u) * 0.6) dashed #ffd9a0; outline-offset: calc(var(--u) * -0.6); }
 .stage .attendance .dim::before { opacity: 0.28; transform: none; }
 .stage .attendance.full li::before { animation: breathe 2.4s ease-in-out infinite alternate; }
 @keyframes breathe { to { transform: scale(1.04); } }
@@ -30,24 +34,24 @@
 .stage .missing { font: 800 calc(var(--u) * 7)/1.25 var(--display); }
 
 /* Guessing */
-.stage .guessing { position: absolute; inset: 0; text-shadow: 0 calc(var(--u) * 0.4) calc(var(--u) * 1.6) rgb(4 20 31 / 0.6); }
+.stage .guessing { position: absolute; inset: 0; }
 .stage .guessing .round { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 5); width: calc(var(--u) * 62); font: 600 calc(var(--u) * 6)/1.3 var(--display); }
 .stage .guessing .timer, .stage .guessing .countdown, .stage .guessing .locked { position: absolute; right: calc(var(--u) * 9); top: calc(var(--u) * 3); font: 800 calc(var(--u) * 32)/1.1 var(--display); text-align: right; }
-.stage .guessing .timer.urgent { color: var(--coral); }
+.stage .guessing .timer.urgent { color: #e8203a; -webkit-text-stroke-color: #fff; }
 .stage .guessing .countdown { right: 0; left: 0; top: calc(var(--u) * 20); text-align: center; font-size: calc(var(--u) * 52); animation: drop-in 700ms var(--ease-out); }
 @keyframes drop-in { from { transform: scale(1.4); opacity: 0; } }
 .stage .guessing .locked { font-size: calc(var(--u) * 11); line-height: 1.25; width: calc(var(--u) * 42); }
 .stage .pop { position: absolute; white-space: nowrap; font: 800 calc(var(--u) * 7.5)/1.3 var(--display); }
 .stage .guessing .foot { position: absolute; left: calc(var(--u) * 9); right: calc(var(--u) * 9); bottom: calc(var(--u) * 5); display: flex; align-items: flex-end; justify-content: space-between; gap: calc(var(--u) * 4); }
 .stage .foot ol { list-style: none; display: grid; gap: calc(var(--u) * 1.2); justify-items: start; }
-.stage .foot li { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: var(--foam); color: var(--abyss); font-weight: 700; line-height: 1.35; text-shadow: none; }
+.stage .foot li { padding: calc(var(--u) * 0.6) calc(var(--u) * 2.4); border-radius: calc(var(--u) * 2); background: #fff; color: var(--ink); font-weight: 700; line-height: 1.35; }
 .stage .answered { flex: none; text-align: right; }
 .stage .answered b { display: block; font-size: calc(var(--u) * 10); line-height: 1.15; }
 
 /* Reveal */
 .stage .reveal img { height: calc(var(--u) * 46); max-width: calc(var(--u) * 70); object-fit: cover; border-radius: calc(var(--u) * 3); }
 .stage .reveal h1 { line-height: 1.35; white-space: nowrap; }
-.stage .reveal .dept { font-size: calc(var(--u) * 6); color: #c5e2e4; }
+.stage .reveal .dept { font-size: calc(var(--u) * 6); color: #fff; }
 .stage .reveal .right { margin-top: calc(var(--u) * 4); font: 600 calc(var(--u) * 7.5)/1.3 var(--display); }
 .stage .reveal .right b { font-size: calc(var(--u) * 13); }
 
@@ -69,7 +73,7 @@
 /* Race */
 .stage .race, .stage .course, .stage .final, .stage .duel { position: absolute; inset: 0; }
 .stage .race h1 { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 3.5); font-size: calc(var(--u) * 8); z-index: 5; }
-.stage .course::before { content: ""; position: absolute; left: calc(var(--u) * -30); top: calc(var(--u) * -10); bottom: calc(var(--u) * -10); width: calc(var(--u) * 125); background: linear-gradient(90deg, rgb(3 14 44 / 0.88) 55%, rgb(3 14 44 / 0)); }
+.stage .course::before { content: ""; position: absolute; left: calc(var(--u) * -30); top: calc(var(--u) * -10); bottom: calc(var(--u) * -10); width: calc(var(--u) * 125); background: linear-gradient(90deg, rgb(10 84 196 / 0.86) 55%, rgb(10 84 196 / 0)); }
 .stage .lanes { position: absolute; inset: 0 calc(var(--u) * -30) 0 calc(var(--u) * 58); -webkit-mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 26)); mask-image: linear-gradient(90deg, transparent, #000 calc(var(--u) * 26)); }
 .stage .water-lane { position: absolute; left: 0; right: 0; height: calc(var(--u) * 16); overflow: hidden; }
 .stage .finish { position: absolute; aspect-ratio: 1 / 5; transform: translateX(-50%); }
@@ -77,24 +81,24 @@
 .stage .lane { position: absolute; left: 0; top: 0; height: calc(var(--u) * 15); width: 100%; }
 .stage .tag { position: absolute; inset: 0; }
 .stage .tag > span, .stage .place { position: absolute; white-space: nowrap; }
-.stage .place { left: calc(var(--u) * 9); font: 800 calc(var(--u) * 9)/1.2 var(--display); color: #9fd0ff; }
+.stage .place { left: calc(var(--u) * 9); font: 800 calc(var(--u) * 9)/1.2 var(--display); color: var(--sun); }
 .stage .lane .who { left: calc(var(--u) * 19); top: calc(var(--u) * 2.9); font: 600 calc(var(--u) * 6.6)/1.3 var(--display); }
 .stage .lane .total { right: calc(100% - var(--u) * 72); top: calc(var(--u) * 1.6); font: 800 calc(var(--u) * 9)/1.2 var(--display); }
-.stage .gain { left: calc(var(--u) * 19); top: calc(var(--u) * 9.2); color: var(--lantern); font: 800 calc(var(--u) * 4.8)/1.2 var(--display); }
+.stage .gain { left: calc(var(--u) * 19); top: calc(var(--u) * 9.2); color: #ffc04d; font: 800 calc(var(--u) * 4.8)/1.2 var(--display); }
 .stage .float { position: absolute; left: 0; top: calc(var(--u) * -2.5); }
 .stage .climber { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 13.5); font-size: calc(var(--u) * 4.8); z-index: 5; }
 .stage .empty { position: absolute; inset: 45% 0 auto; text-align: center; font: 600 calc(var(--u) * 8)/1.3 var(--display); }
 
 /* Podium */
 .stage .podium { position: absolute; inset: 0; transform-origin: 50% 100%; }
-.stage .podium::before { content: ""; position: absolute; inset: calc(var(--u) * -30) calc(var(--u) * -60) calc(var(--u) * -10); background: radial-gradient(calc(var(--u) * 120) calc(var(--u) * 85) at 50% 72%, rgb(38 122 240 / 0.62), rgb(14 62 170 / 0.4) 48%, transparent); animation: dawn 900ms var(--ease-out); }
+.stage .podium::before { content: ""; position: absolute; inset: calc(var(--u) * -30) calc(var(--u) * -60) calc(var(--u) * -10); background: radial-gradient(calc(var(--u) * 120) calc(var(--u) * 85) at 50% 72%, rgb(214 246 255 / 0.6), rgb(120 208 255 / 0.32) 48%, transparent); animation: dawn 900ms var(--ease-out); }
 @keyframes dawn { from { opacity: 0; } }
 .stage .column { position: absolute; top: calc(var(--u) * -40); bottom: 0; width: 0; }
 .stage .block { position: absolute; left: calc(var(--u) * -15.5); width: calc(var(--u) * 31); }
 .stage .block img { width: 100%; height: 100%; display: block; }
 .stage .crew { position: absolute; left: calc(var(--u) * -30); width: calc(var(--u) * 60); display: flex; flex-direction: column; align-items: center; text-align: center; }
 .stage .crew .who { font-family: var(--display); font-weight: 600; line-height: 1.25; white-space: nowrap; position: relative; z-index: 1; }
-.stage .crew .total { font: 800 calc(var(--u) * 7)/1.15 var(--display); color: #ffd08a; position: relative; z-index: 1; }
+.stage .crew .total { font: 800 calc(var(--u) * 7)/1.15 var(--display); color: var(--sun); position: relative; z-index: 1; }
 .stage .moat { position: absolute; left: calc(var(--u) * -60); right: calc(var(--u) * -60); bottom: calc(var(--u) * -9); height: calc(var(--u) * 15); z-index: 4; }
 .stage .spray { position: absolute; left: 50%; bottom: calc(var(--u) * 7); }
 .stage .spray i { position: absolute; width: calc(var(--u) * var(--z)); height: calc(var(--u) * var(--z)); border-radius: 50%; background: #fff; opacity: 0; animation: spray 1100ms var(--ease-out) 350ms; }
@@ -104,7 +108,7 @@
 /* Finale */
 .stage .headline { position: absolute; left: calc(var(--u) * 5); right: calc(var(--u) * 5); top: calc(var(--u) * 4); text-align: center; z-index: 5; }
 .stage .headline h1 { line-height: 1.25; white-space: nowrap; }
-.stage .headline p { font: 800 calc(var(--u) * 7.5)/1.25 var(--display); color: #ffd08a; }
+.stage .headline p { font: 800 calc(var(--u) * 7.5)/1.25 var(--display); color: var(--sun); }
 .stage .duel h2 { position: absolute; left: 0; right: 0; top: calc(var(--u) * 4); text-align: center; font: 600 calc(var(--u) * 9)/1.3 var(--display); z-index: 5; }
 .stage .duel-lane { position: absolute; left: 0; right: 0; height: calc(var(--u) * 38); }
 .stage .duel-lane > p { position: absolute; left: calc(var(--u) * 9); top: calc(var(--u) * 9); font-family: var(--display); font-weight: 800; white-space: nowrap; z-index: 2; }
@@ -112,11 +116,11 @@
 .stage .duel-lane .water-lane { top: calc(var(--u) * 22.5); left: calc(var(--u) * -30); right: calc(var(--u) * -30); height: calc(var(--u) * 18); }
 
 /* Test page */
-.stage.test { background: #06202e; }
+.stage.test { background: #1668c0; }
 .stage .corner { position: absolute; width: calc(var(--u) * 12); height: calc(var(--u) * 12); border: calc(var(--u) * 1) solid var(--lantern); }
 .stage .corner.a { left: 0; top: 0; border-right: 0; border-bottom: 0; } .stage .corner.b { right: 0; top: 0; border-left: 0; border-bottom: 0; }
 .stage .corner.c { left: 0; bottom: 0; border-right: 0; border-top: 0; } .stage .corner.d { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-.stage .safe { position: absolute; inset: 5%; border: calc(var(--u) * 0.4) dashed #4f8a9c; }
+.stage .safe { position: absolute; inset: 5%; border: calc(var(--u) * 0.4) dashed #a9dcff; }
 .stage .circle { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 84); height: calc(var(--u) * 84); margin: calc(var(--u) * -42); border: calc(var(--u) * 1) solid var(--foam); border-radius: 50%; display: grid; align-content: center; justify-items: center; gap: calc(var(--u) * 2); text-align: center; }
 .stage .circle h1 { font-size: calc(var(--u) * 13); }
 .stage .circle .small { font-size: calc(var(--u) * 4.55); }
