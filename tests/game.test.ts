@@ -50,6 +50,8 @@ before(async () => {
   await admin.query(readFileSync("tests/supabase-stub.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0001_game.sql", "utf8"));
   await admin.query(readFileSync("supabase/migrations/0002_host_screens.sql", "utf8"));
+  await admin.query(readFileSync("supabase/migrations/0003_loto.sql", "utf8")); // the song game must not notice the second game
+  await admin.query(readFileSync("supabase/migrations/0004_no_prize_tables.sql", "utf8"));
   await db("insert into game.hosts values ($1)", [HOST]);
   await host("select host_import_employees($1) x", [JSON.stringify(
     Array.from({ length: 500 }, (_, i) => ({ name: i === 100 ? "Nguyễn Văn 100" : `Nguyễn Văn ${i}`, dept: "P" + (i % 9) })))]);

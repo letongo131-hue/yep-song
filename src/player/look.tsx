@@ -7,16 +7,20 @@ import aqua from "../art/boat-aqua.webp";
 import violet from "../art/boat-violet.webp";
 import swell from "../art/swell-a.webp";
 
+export const Silk = () => (
+  <div className="silk" aria-hidden="true">
+    <i className="rays" />
+    <img className="ribbon l" src={left} alt="" /><img className="ribbon r" src={right} alt="" />
+    <i className="glint g1" /><i className="glint g2" /><i className="glint g3" /><i className="glint g4" />
+    <i className="veil" />
+  </div>
+);
+
 /** The invitation's silk ribbons frame the page. While the captain is answering they draw back. */
 export function Shell({ table, busy = false, children }: { table?: string; busy?: boolean; children: ReactNode }) {
   return (
     <div className={busy ? "app busy" : "app"}>
-      <div className="silk" aria-hidden="true">
-        <i className="rays" />
-        <img className="ribbon l" src={left} alt="" /><img className="ribbon r" src={right} alt="" />
-        <i className="glint g1" /><i className="glint g2" /><i className="glint g3" /><i className="glint g4" />
-        <i className="veil" />
-      </div>
+      <Silk />
       <header className="top">
         {busy ? null : <p className="event">Tiệc Tất Niên TDV 2026</p>}
         {busy ? null : <i className="rule" aria-hidden="true" />}

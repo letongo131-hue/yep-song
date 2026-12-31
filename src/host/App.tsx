@@ -3,12 +3,13 @@ import { configured } from "../lib/supabase";
 import { Live, useLive } from "../lib/live";
 import type { HostState } from "../lib/types";
 import { api, client } from "./api";
-import { useHash } from "./ui";
+import { rehearsal, useHash } from "./ui";
 import { useAutoLock } from "./autolock";
 import { useDemo } from "./demo";
 import { saveResults } from "./results";
 import { Console } from "./Console";
 import { Setup } from "./Setup";
+import { GameSwitch, LotoConsole } from "../loto/Host";
 import { QrCards } from "./QrCards";
 
 export function App() {
@@ -59,7 +60,7 @@ function Host() {
   return (
     <div className="host">
       <nav>
-        <strong>Sóng{demo.on && " (demo)"}</strong>
+        <strong>Sóng{demo.on && " (demo)"}{rehearsal() && " · BẢN THỬ"}</strong>
         <a href="#/" aria-current={hash !== "#/setup" ? "page" : undefined}>Điều khiển</a>
         <a href="#/setup" aria-current={hash === "#/setup" ? "page" : undefined}>Chuẩn bị</a>
         <a href="#/qr">Thẻ QR</a>
@@ -67,7 +68,7 @@ function Host() {
         <span className={snap.online ? "net" : "net bad"} role="status">{snap.online ? "Đã kết nối" : "Mất mạng, đang thử lại…"}</span>
         <button onClick={out}>Đăng xuất</button>
       </nav>
-      {hash === "#/setup" ? <Setup s={s} demo={demo.on} refresh={live.refresh} /> : <Console s={s} live={live} fresh={snap.fresh} demo={demo} />}
+      {hash === "#/setup" ? <Setup s={s} demo={demo.on} refresh={live.refresh} /> : <><GameSwitch s={s} refresh={live.refresh} />{s.screen.active_game === "loto" && s.screen.loto ? <LotoConsole s={s} live={live} fresh={snap.fresh} /> : <Console s={s} live={live} fresh={snap.fresh} demo={demo} />}</>}
     </div>
   );
 }

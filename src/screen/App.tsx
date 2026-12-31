@@ -45,7 +45,7 @@ function Show() {
   const [snap, live] = useLive(() => new Live<ScreenState>({
     fetch: (signal) => rpc<ScreenState | Fail>(client, "get_screen_state", { p_key: store.get(KEY), p_device: deviceId(DEVICE) }, signal),
     clock: (s) => s,
-    interval: () => 1000,
+    interval: (s) => (s?.loto?.phase === "playing" || s?.loto?.phase === "won" ? 500 : 1000),
     realtime: { client, lock: "yep-song-screen", channel: (s) => s.channel },
   }));
   return <Stage view={snap.state} now={live.now} fresh={snap.fresh} online={snap.online && !snap.error} sound />;

@@ -45,7 +45,7 @@ function DemoData({ s, on, refresh }: { s: HostState; on: boolean; refresh: () =
     <section>
       <h2>Chơi thử với dữ liệu demo</h2>
       {on ? <p className="hint">Đang dùng 300 tên giả và 5 vòng mẫu. Xoá dữ liệu demo trước khi nhập danh sách thật. Các bàn và thẻ QR được giữ lại.</p>
-        : <p className="hint">Nạp 300 tên giả, 5 vòng mẫu, và 50 bàn nếu chưa có bàn nào. Không cần đủ người: máy sẽ trả lời thay các bàn trống.</p>}
+        : <p className="hint">Nạp 300 tên giả, 5 vòng mẫu, và 54 bàn nếu chưa có bàn nào. Không cần đủ người: máy sẽ trả lời thay các bàn trống.</p>}
       <div className="row">
         {on ? <button className="danger" disabled={busy} onClick={() => setAsk({ title: "Xoá dữ liệu demo?", yes: "Xoá demo", danger: true, run: () => run(clearDemo),
               body: <p>Xoá tên giả, 5 vòng mẫu và mọi điểm chơi thử, rồi đăng xuất các bàn. Các bàn và thẻ QR được giữ lại.</p> })}>Xoá dữ liệu demo</button>
@@ -96,7 +96,7 @@ function Employees({ count, editable, refresh }: { count: number; editable: bool
 type Row = { table_no: number; name: string; competing: boolean };
 function TablesForm({ s, editable, refresh }: { s: HostState; editable: boolean; refresh: () => Promise<void> }) {
   const saved = (): Row[] => s.tables.map(({ table_no, name, competing }) => ({ table_no, name, competing }));
-  const [rows, setRows] = useState<Row[]>(() => (s.tables.length ? saved() : make(50, [])));
+  const [rows, setRows] = useState<Row[]>(() => (s.tables.length ? saved() : make(54, [])));
   const [note, setNote] = useState<{ bad: boolean; text: string } | null>(null), [ask, setAsk] = useState<Ask | null>(null);
   const save = async () => {
     try { const n = await api.saveTables(rows); setNote({ bad: false, text: `Đã lưu ${n} bàn.` }); await refresh(); } catch (e) { setNote({ bad: true, text: explain(e) }); }

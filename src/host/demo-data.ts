@@ -26,7 +26,7 @@ export const HINTS = [
 const MARK = " (demo)";
 export const demoPeople = () => fakeEmployees(300).map((p) => ({ name: p.name, dept: p.dept + MARK }));
 export const isDemo = (people: { dept: string }[]) => people.length > 0 && people.every((p) => p.dept.endsWith(MARK));
-export const demoTables = () => Array.from({ length: 50 }, (_, i) => ({ table_no: i + 1, name: `Bàn ${i + 1}`, competing: true }));
+export const demoTables = () => Array.from({ length: 54 }, (_, i) => ({ table_no: i + 1, name: `Bàn ${i + 1}`, competing: i < 52 }));
 /** Five rounds. The singers have names nobody else has, so searching for them is quick. */
 export function demoRounds<P extends { id: string; name: string }>(people: P[]) {
   const alone = people.filter((p) => people.filter((x) => x.name === p.name).length === 1).sort((a, b) => a.name.localeCompare(b.name, "vi"));

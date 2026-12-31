@@ -30,6 +30,7 @@ jobs:
           grep -q '^VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_' .env.production || { echo "Put the publishable key in .env.production, never a secret key"; exit 1; }
       - run: npm ci
       - run: npm run test:search
+      - run: npm run test:tickets
       - run: npm run build
       # The copy for rehearsing Lô tô, at /thu/. If it cannot be built, the live site still goes out as usual.
       - name: Fetch the rehearsal copy
