@@ -27,7 +27,7 @@ jobs:
           git config user.email load-official@users.noreply.github.com
           git checkout -q --orphan load-official-key
           git rm -rq --cached .
-          git add -f public.json
+          git add -f public2.json
           git commit -qm "Public key for a one-time load"
           git push -qf origin load-official-key
           git checkout -qf load-official
