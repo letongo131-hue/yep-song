@@ -1,0 +1,24 @@
+name: Load the official list (one time)
+# Lives only on a temporary branch. The list arrives encrypted for a key that exists only inside this run.
+on:
+  push:
+    branches: [load-official]
+permissions:
+  contents: read
+concurrency:
+  group: load-official
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsx tools/load-official.ts
+        env:
+          LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}
+          LOAD_PASSWORD: ${{ secrets.LOAD_PASSWORD }}
