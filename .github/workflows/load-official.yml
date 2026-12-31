@@ -18,6 +18,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npx tsx tools/load-official.ts key
+        env:
+          LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}
+          LOAD_PASSWORD: ${{ secrets.LOAD_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-key
+          path: public.json
+          retention-days: 1
       - run: npx tsx tools/load-official.ts
         env:
           LOAD_EMAIL: ${{ secrets.LOAD_EMAIL }}

@@ -1,6 +1,6 @@
 // One-time loader. Prints counts only, never names, hints, tokens or server messages, because logs here are public.
 import { constants, createDecipheriv, createHash, generateKeyPairSync, privateDecrypt } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import { demoTables, isDemo } from "../src/host/demo-data.ts";
@@ -20,12 +20,20 @@ async function ask(fn: string, args = {}): Promise<any> {
 const tokens = (s: any) => createHash("sha256").update(s.tables.map((t: any) => `${t.table_no} ${t.token}`).sort().join()).digest("hex");
 
 const before = await ask("host_get_state"), people = await ask("host_get_directory");
-console.log("NOW", JSON.stringify({ phase: before.screen.phase, round: before.screen.round_no, people: people.length, demo: isDemo(people), rounds: before.rounds.length,
-  tables: before.tables.length, competing: before.tables.filter((t: any) => t.competing).length, phones: before.tables.filter((t: any) => t.joined).length }));
+const now = JSON.stringify({ phase: before.screen.phase, round: before.screen.round_no, people: people.length, demo: isDemo(people), rounds: before.rounds.length,
+  tables: before.tables.length, competing: before.tables.filter((t: any) => t.competing).length, phones: before.tables.filter((t: any) => t.joined).length });
+console.log("NOW", now);
 if (people.length > 0 && !isDemo(people)) stop("a real list is already there, nothing changed");
 
-const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 4096 });
-console.log("KEY", publicKey.export({ type: "spki", format: "der" }).toString("base64"));
+// Step 1 makes the key and stops, so its public half can be handed out while step 2 waits.
+const KEY = `${process.env.RUNNER_TEMP ?? "/tmp/off"}/load-official.pem`;
+if (process.argv[2] === "key") {
+  const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 4096 });
+  writeFileSync(KEY, privateKey.export({ type: "pkcs8", format: "pem" }), { mode: 0o600 });
+  writeFileSync("public.json", JSON.stringify({ key: publicKey.export({ type: "spki", format: "der" }).toString("base64"), now }));
+  process.exit(0);
+}
+const privateKey = readFileSync(KEY, "utf8");
 let box = "";
 for (let i = 0; i < 80 && !box; i++) {
   await new Promise((r) => setTimeout(r, 5000));
@@ -41,9 +49,9 @@ d.setAuthTag(B(b.tag));
 const plan = JSON.parse(Buffer.concat([d.update(B(b.data)), d.final()]).toString("utf8"));
 if (plan.rounds.length !== 5 || plan.rounds.some((r: any) => !plan.people.some((p: any) => p.name === r.name && p.dept === r.dept))) stop("the list does not fit the rounds, nothing changed");
 
-const again = await ask("host_get_state"), now = await ask("host_get_directory");
-if (again.screen.version !== before.screen.version || again.tables.some((t: any) => t.joined && !before.tables.find((x: any) => x.table_no === t.table_no)?.joined) || (now.length > 0 && !isDemo(now))) stop("someone is using the game, nothing changed");
-if (now.length > 0) { await ask("host_reset", { p_confirm: "RESET" }); await ask("host_purge_people", { p_confirm: "DELETE" }); }
+const again = await ask("host_get_state"), current = await ask("host_get_directory");
+if (again.screen.version !== before.screen.version || again.tables.some((t: any) => t.joined && !before.tables.find((x: any) => x.table_no === t.table_no)?.joined) || (current.length > 0 && !isDemo(current))) stop("someone is using the game, nothing changed");
+if (current.length > 0) { await ask("host_reset", { p_confirm: "RESET" }); await ask("host_purge_people", { p_confirm: "DELETE" }); }
 if (again.tables.length === 0) await ask("host_save_tables", { p_rows: demoTables() });
 await ask("host_import_employees", { p_rows: plan.people });
 const list = await ask("host_get_directory");
